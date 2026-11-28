@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cash RNG v4.2 — Anti-Cheat + Hardcore Drop Economy + Coinflip & CS2 Upgrader</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800;900&display=swap');
+:root{
+  --bg:#060810;
+  --panel:#0d1221;
+  --panel2:#141b2f;
+  --panel3:#1b243f;
+  --line:#232e4d;
+  --muted:#8a96b4;
+  --text:#f5f7ff;
+  --green:#5ef2a6;
+  --purple:#b08cff;
+  --blue:#67b8ff;
+  --gold:#ffd369;
+  --pink:#ff75b5;
+  --cyan:#5ce1e6;
+  --red:#ff6b6b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 18% -10%, rgba(110,168,255,.19), transparent 45%),
+    radial-gradient(circle at 82% 0%, rgba(176,140,255,.16), transparent 45%),
+    radial-gradient(circle at 50% 100%, rgba(94,242,166,.09), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:'Manrope',system-ui,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.app{max-width:1480px;margin:0 auto;padding:20px 20px 70px}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  margin-bottom:20px;padding:14px 18px;border-radius:20px;
+  background:rgba(13,18,33,.88);backdrop-filter:blur(14px);
+  border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.38)
+}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:-.8px;font-size:22px}
+.logo{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(135deg,#5ef2a6,#5ce1e6 55%,#7aa2ff);
+  display:grid;place-items:center;color:#061310;font-size:21px;font-weight:900;
+  box-shadow:0 0 26px rgba(94,242,166,.45)
+}
+.ver-badge{
+  font-size:11px;font-family:'DM Mono',monospace;padding:3px 8px;border-radius:8px;
+  background:rgba(176,140,255,.16);color:var(--purple);border:1px solid rgba(176,140,255,.35)
+}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn-ghost{
+  padding:9px 12px;border-radius:12px;font-size:12px;font-weight:700;
+  background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  transition:.18s;display:inline-flex;align-items:center;gap:6px
+}
+.btn-ghost:hover{border-color:#445888;background:var(--panel3);transform:translateY(-1px)}
+.btn-accent{
+  padding:9px 13px;border-radius:12px;font-size:12px;font-weight:800;
+  background:linear-gradient(135deg,rgba(94,242,166,.2),rgba(103,184,255,.2));
+  border:1px solid rgba(94,242,166,.45);color:var(--green);transition:.18s;display:inline-flex;align-items:center;gap:6px
+}
+.btn-accent:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.btn-gold{
+  padding:9px 13px;border-radius:12px;font-size:12px;font-weight:800;
+  background:linear-gradient(135deg,rgba(255,211,105,.22),rgba(255,117,181,.18));
+  border:1px solid rgba(255,211,105,.5);color:var(--gold);transition:.18s;display:inline-flex;align-items:center;gap:6px
+}
+.btn-gold:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.btn-danger{
+  padding:9px 12px;border-radius:12px;font-size:12px;font-weight:700;
+  background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.35);color:#ff9494;transition:.18s
+}
+.btn-danger:hover{background:rgba(255,107,107,.22)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 415px;gap:20px;align-items:start}
+.maincol{display:flex;flex-direction:column;gap:18px}
+
+.hero{
+  border:1px solid #2b385c;
+  background:linear-gradient(155deg,rgba(23,31,54,.95),rgba(12,17,30,.96) 72%);
+  border-radius:26px;padding:26px;position:relative;overflow:hidden;
+  text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.5)
+}
+.hero::before{
+  content:"";position:absolute;width:460px;height:260px;left:50%;top:-170px;
+  transform:translateX(-50%);background:radial-gradient(circle,rgba(94,242,166,.28),transparent 70%);
+  filter:blur(30px);pointer-events:none
+}
+.hero.fever-active{
+  border-color:var(--gold);
+  box-shadow:0 0 50px rgba(255,211,105,.25),0 24px 80px rgba(0,0,0,.6)
+}
+.hero.fever-active::before{
+  background:radial-gradient(circle,rgba(255,211,105,.38),rgba(255,117,181,.22),transparent 72%)
+}
+
+.levelrow{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+  position:relative;flex-wrap:wrap;z-index:2
+}
+.level{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.level strong{color:var(--purple);font-size:15px}
+.xp-wrap{flex:1;min-width:180px;max-width:340px}
+.xp{height:9px;background:#1b2338;border-radius:99px;overflow:hidden;border:1px solid #2a3756}
+.xp>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a67cff,#5ce1e6,#5ef2a6);border-radius:99px;transition:width .35s ease}
+
+.cash-label{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;margin-top:20px;position:relative;z-index:2}
+.cash{
+  font-size:clamp(38px,6.2vw,68px);font-weight:900;letter-spacing:-3px;line-height:1.08;
+  margin:6px 0 4px;background:linear-gradient(180deg,#ffffff,#c2d2ee);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  font-variant-numeric:tabular-nums;position:relative;z-index:2
+}
+.cash span{font-size:.44em;letter-spacing:-1px;color:var(--green);vertical-align:middle;margin-right:8px;-webkit-text-fill-color:var(--green)}
+.sub-bar{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:6px;font-family:'DM Mono',monospace;font-size:12px;position:relative;z-index:2}
+.income{color:var(--green)}
+.shard-tag{color:var(--gold)}
+
+.fever-box{
+  max-width:640px;margin:16px auto 0;padding:10px 14px;border-radius:14px;
+  background:rgba(10,14,24,.75);border:1px solid var(--line);text-align:left;position:relative;z-index:2
+}
+.fever-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;margin-bottom:6px}
+.fever-head span:first-child{color:var(--gold)}
+.fever-head span:last-child{color:var(--muted);font-family:'DM Mono',monospace}
+.fever-bar{height:7px;background:#1a2236;border-radius:99px;overflow:hidden}
+.fever-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9f43,#ffd369,#ff75b5);transition:width .25s}
+
+.roll-wrap{margin:18px auto 0;max-width:680px;position:relative;z-index:5}
+.roll-controls{display:flex;gap:10px;align-items:stretch}
+.roll-btn{
+  flex:1;height:62px;border-radius:17px;
+  background:linear-gradient(105deg,#5ef2a6,#7efce0 55%,#a7ffd6);
+  color:#061610;font-weight:900;font-size:17px;letter-spacing:.3px;
+  box-shadow:0 10px 34px rgba(94,242,166,.32);transition:.18s;position:relative;z-index:6
+}
+.roll-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 42px rgba(94,242,166,.48)}
+.roll-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.roll-btn small{font-size:11px;font-weight:800;opacity:.72;margin-left:8px;font-family:'DM Mono',monospace}
+.auto-toggle{
+  padding:0 16px;border-radius:17px;background:var(--panel2);border:1px solid var(--line);
+  font-size:12px;font-weight:800;transition:.18s;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;min-width:118px;position:relative;z-index:6
+}
+.auto-toggle:hover{border-color:var(--blue)}
+.auto-toggle.on{border-color:var(--green);background:rgba(94,242,166,.12);color:var(--green)}
+.auto-toggle small{font-size:10px;opacity:.75;font-family:'DM Mono',monospace}
+
+.roll-stage{
+  height:124px;margin-top:14px;border:1px solid var(--line);border-radius:18px;
+  background:#090d18;position:relative;overflow:hidden;display:flex;align-items:center;
+  box-shadow:inset 0 0 35px rgba(0,0,0,.65)
+}
+.roll-stage::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#090d18 0%,transparent 16%,transparent 84%,#090d18 100%);
+  z-index:2;pointer-events:none
+}
+.marker{
+  position:absolute;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);
+  background:linear-gradient(180deg,var(--green),var(--cyan));z-index:3;
+  box-shadow:0 0 18px var(--green)
+}
+.reel{display:flex;align-items:center;gap:10px;position:absolute;left:0;white-space:nowrap;will-change:transform}
+.reel-card{
+  width:122px;height:86px;border-radius:14px;border:1px solid var(--line);
+  background:linear-gradient(160deg,#161e34,#101627);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex-shrink:0;position:relative;overflow:hidden;padding:0 6px
+}
+.reel-card b{font-size:15px;font-variant-numeric:tabular-nums}
+.reel-card small{font:700 8.5px 'DM Mono',monospace;letter-spacing:.5px;margin-top:5px;opacity:.92;text-align:center}
+
+/* 20 Rarity Styles */
+.r-common{border-color:#3a4560}.r-common b,.r-common small{color:#c9d3ea}
+.r-uncommon{border-color:#3d7a63}.r-uncommon b,.r-uncommon small{color:#7cf2be}
+.r-rare{border-color:#3c6ea8}.r-rare b,.r-rare small{color:#74b9ff}
+.r-epic{border-color:#7855c9}.r-epic b,.r-epic small{color:#c49bff}
+.r-legendary{border-color:#b88b28;box-shadow:0 0 16px rgba(255,211,105,.15)}.r-legendary b,.r-legendary small{color:#ffd369}
+.r-mythic{border-color:#c44985;box-shadow:0 0 18px rgba(255,117,181,.2)}.r-mythic b,.r-mythic small{color:#ff75b5}
+.r-exotic{border-color:#2ab7c4;box-shadow:0 0 20px rgba(92,225,230,.22)}.r-exotic b,.r-exotic small{color:#5ce1e6}
+.r-celestial{border-color:#74a8ff;box-shadow:0 0 22px rgba(116,168,255,.28)}.r-celestial b,.r-celestial small{color:#b7d5ff}
+.r-astral{border-color:#b57aff;box-shadow:0 0 24px rgba(181,122,255,.32)}.r-astral b,.r-astral small{color:#dfbfff}
+.r-void{border-color:#8b5cf6;background:#120d24;box-shadow:0 0 26px rgba(139,92,246,.38)}.r-void b,.r-void small{color:#c4b5fd}
+.r-singularity{border-color:#f97316;box-shadow:0 0 28px rgba(249,115,22,.4)}.r-singularity b,.r-singularity small{color:#fdba74}
+.r-omnipotent{border-color:#fde047;background:linear-gradient(145deg,#2a1938,#14253b);box-shadow:0 0 32px rgba(253,224,71,.45)}.r-omnipotent b,.r-omnipotent small{color:#fef08a}
+.r-chronos{border-color:#2dd4bf;background:linear-gradient(145deg,#0f292e,#111827);box-shadow:0 0 32px rgba(45,212,191,.45)}.r-chronos b,.r-chronos small{color:#5eead4}
+.r-hyperion{border-color:#fb7185;background:linear-gradient(145deg,#2d1221,#16182c);box-shadow:0 0 34px rgba(251,113,133,.48)}.r-hyperion b,.r-hyperion small{color:#fda4af}
+.r-transcendent{border-color:#38bdf8;background:linear-gradient(145deg,#0c243b,#1e1636);box-shadow:0 0 36px rgba(56,189,248,.5)}.r-transcendent b,.r-transcendent small{color:#7dd3fc}
+.r-eternity{border-color:#a3e635;background:linear-gradient(145deg,#1b2b12,#111b29);box-shadow:0 0 36px rgba(163,230,53,.5)}.r-eternity b,.r-eternity small{color:#bef264}
+.r-paradox{border-color:#e879f9;background:linear-gradient(145deg,#2e1038,#12192e);box-shadow:0 0 38px rgba(232,121,249,.55)}.r-paradox b,.r-paradox small{color:#f5d0fe}
+.r-genesis{border-color:#34d399;background:linear-gradient(145deg,#0b2e23,#172038);box-shadow:0 0 40px rgba(52,211,153,.58)}.r-genesis b,.r-genesis small{color:#6ee7b7}
+.r-multiverse{border-color:#818cf8;background:linear-gradient(145deg,#1b1c47,#2d1438);box-shadow:0 0 42px rgba(129,140,248,.62)}.r-multiverse b,.r-multiverse small{color:#c7d2fe}
+.r-absolute{border-color:#ffffff;background:linear-gradient(135deg,#3b1d54,#15324a,#3d2b0d);box-shadow:0 0 46px rgba(255,255,255,.65)}.r-absolute b,.r-absolute small{color:#ffffff}
+
+.result{min-height:24px;margin-top:11px;font-size:13px;color:var(--muted);font-weight:600}
+.result strong{color:var(--green)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 16px;transition:.18s}
+.stat:hover{border-color:#384973}
+.stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1.1px;font-weight:800}
+.stat b{display:block;font-size:18px;margin-top:6px;font-variant-numeric:tabular-nums}
+
+.attractions{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px 20px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.section-head h2{font-size:17px;margin:0;letter-spacing:-.4px;display:flex;align-items:center;gap:8px}
+.section-head span{font-size:12px;color:var(--muted)}
+.attr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.attr-card{
+  background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:10px
+}
+.attr-card h3{margin:0;font-size:13px;display:flex;align-items:center;gap:7px}
+.attr-card p{margin:0;font-size:11px;color:var(--muted);line-height:1.45}
+.attr-btn{
+  padding:8px 11px;border-radius:10px;font-size:11px;font-weight:800;
+  background:rgba(103,184,255,.15);border:1px solid rgba(103,184,255,.35);color:var(--blue);
+  transition:.15s;text-align:center
+}
+.attr-btn:hover:not(:disabled){background:rgba(103,184,255,.26)}
+.attr-btn:disabled{opacity:.45;cursor:not-allowed}
+
+.shop{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px}
+.shop-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.search-box{
+  flex:1;min-width:210px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:11px;padding:8px 12px;font-size:12px;outline:none
+}
+.search-box:focus{border-color:var(--green)}
+.jump-input{
+  width:155px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:11px;padding:8px 10px;font-size:12px;font-family:'DM Mono',monospace;outline:none
+}
+.jump-input:focus{border-color:var(--cyan)}
+.tier-jump{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-size:12px;font-weight:700;outline:none}
+.buy-all-btn{
+  padding:8px 14px;border-radius:11px;font-size:12px;font-weight:900;
+  background:linear-gradient(135deg,#5ef2a6,#5ce1e6);color:#061710;
+  box-shadow:0 6px 20px rgba(94,242,166,.28);transition:.16s;white-space:nowrap
+}
+.buy-all-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tab{background:var(--panel2);color:var(--muted);padding:8px 12px;border-radius:11px;font-size:11px;font-weight:800;border:1px solid transparent;transition:.15s}
+.tab:hover{color:var(--text)}
+.tab.active{background:rgba(94,242,166,.14);color:var(--green);border-color:rgba(94,242,166,.4)}
+
+.upgrade-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.upgrade{
+  border:1px solid var(--line);background:linear-gradient(150deg,#161e33,#101626);
+  border-radius:15px;padding:13px;display:flex;gap:11px;min-height:112px;transition:.16s
+}
+.upgrade:hover:not(.locked){border-color:#496199;transform:translateY(-1px)}
+.upgrade.locked{opacity:.44;filter:saturate(.55)}
+.u-icon{width:40px;height:40px;border-radius:12px;background:var(--panel3);display:grid;place-items:center;font-size:19px;flex-shrink:0;border:1px solid rgba(255,255,255,.06)}
+.u-info{min-width:0;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.u-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.u-info h3{font-size:12px;margin:0;line-height:1.25}
+.u-code{font:10px 'DM Mono',monospace;color:var(--muted);flex-shrink:0}
+.u-info p{font-size:10.5px;color:var(--muted);line-height:1.4;margin:4px 0 8px}
+.u-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.u-bottom small{font:700 10.5px 'DM Mono',monospace;color:var(--gold)}
+.buy{
+  background:rgba(94,242,166,.16);color:var(--green);border:1px solid rgba(94,242,166,.35);
+  padding:6px 10px;border-radius:9px;font-size:10px;font-weight:900;white-space:nowrap
+}
+.buy:hover:not(:disabled){background:rgba(94,242,166,.28)}
+.buy:disabled{background:#1c2334;border-color:transparent;color:#627091;cursor:not-allowed}
+
+.pagination{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12px}
+.page-btns{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.page-btn{padding:7px 11px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-size:11px;font-weight:800}
+.page-btn:hover:not(:disabled){border-color:var(--green);color:var(--green)}
+.page-btn:disabled{opacity:.38;cursor:not-allowed}
+
+.side{display:flex;flex-direction:column;gap:16px}
+.side-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+.side-card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between}
+.level-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;padding-right:4px}
+.level-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:var(--panel2);border:1px solid #222d49}
+.level-num{width:32px;height:28px;display:grid;place-items:center;border-radius:9px;background:rgba(176,140,255,.18);color:var(--purple);font-size:10.5px;font-weight:900;flex-shrink:0}
+.level-item div:nth-child(2){flex:1;min-width:0}
+.level-item b{font-size:11.5px;display:block}
+.level-item small{font-size:10px;color:var(--muted)}
+.status{font-size:9px;color:var(--green);font-weight:900;letter-spacing:.4px}
+.status.lock{color:#667494}
+
+.stat-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11.5px}
+.stat-row:last-child{border:0;padding-bottom:0}
+.stat-row small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.stat-row em{font:700 11px 'DM Mono',monospace;color:var(--green);font-style:normal;text-align:right}
+
+.quest{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.quest:last-child{border:0;padding-bottom:0}
+.quest-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px}
+.quest-bar{height:5px;background:#1b2338;border-radius:99px;overflow:hidden;margin:6px 0}
+.quest-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green))}
+.quest-foot{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted)}
+.claim-btn{padding:4px 9px;border-radius:7px;font-size:10px;font-weight:900;background:var(--green);color:#061710}
+
+.history-list{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
+.h-item{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:10px;background:var(--panel2);font-size:11px;font-family:'DM Mono',monospace}
+
+/* Modals (Migration + Index) */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(4,6,12,.82);backdrop-filter:blur(9px);
+  display:none;align-items:center;justify-content:center;padding:18px;z-index:60
+}
+.modal-backdrop.open{display:flex}
+.modal{width:100%;max-width:600px;background:var(--panel);border:1px solid #324269;border-radius:22px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.75);max-height:88vh;display:flex;flex-direction:column}
+.modal.wide{max-width:960px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.modal h3{margin:0;font-size:19px}
+.modal p{margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.55}
+.dropzone{border:2px dashed #3a4c78;border-radius:16px;padding:24px;text-align:center;background:rgba(16,22,38,.7);cursor:pointer;transition:.18s;margin-bottom:14px}
+.dropzone:hover,.dropzone.drag{border-color:var(--green);background:rgba(94,242,166,.08)}
+.modal-preview{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;margin-bottom:14px;display:none;line-height:1.6}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+/* Index Modal Specifics */
+.index-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.idx-stat{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:10px 12px}
+.idx-stat small{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:800}
+.idx-stat b{display:block;font-size:16px;margin-top:3px;color:var(--gold)}
+.index-scroll{overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:16px}
+.rarity-dex-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.dex-card{
+  background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:11px;
+  display:flex;flex-direction:column;gap:4px;position:relative
+}
+.dex-card.undiscovered{opacity:.42;filter:grayscale(.8)}
+.dex-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900}
+.dex-meta{font:10px 'DM Mono',monospace;color:var(--muted)}
+.dex-best{font:700 11px 'DM Mono',monospace;color:var(--green)}
+.roll-log-table{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto}
+.log-row{
+  display:grid;grid-template-columns:70px 135px 1fr 90px;gap:8px;align-items:center;
+  padding:8px 11px;border-radius:10px;background:var(--panel2);font:11px 'DM Mono',monospace
+}
+
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translate(-50%,24px);
+  background:#13232c;border:1px solid var(--green);color:var(--green);
+  padding:12px 20px;border-radius:14px;font-size:12.5px;font-weight:800;
+  opacity:0;pointer-events:none;transition:.25s;z-index:85;box-shadow:0 12px 35px rgba(0,0,0,.5)
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.footer{color:#627091;font-size:11px;text-align:center;margin-top:26px}
+
+@media(max-width:1040px){
+  .layout{grid-template-columns:1fr}
+  .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .rarity-dex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  .attr-grid{grid-template-columns:1fr}
+  .upgrade-list{grid-template-columns:1fr}
+  .side{grid-template-columns:1fr}
+  .roll-controls{flex-direction:column}
+  .auto-toggle{min-height:48px;flex-direction:row;gap:8px}
+  .index-summary{grid-template-columns:1fr}
+  .log-row{grid-template-columns:55px 110px 1fr}
+  .log-row span:last-child{display:none}
+}
+
+/* Minigames: Coinflip & CS2 Upgrader */
+.minigame-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.mg-box{
+  background:linear-gradient(155deg,#151d33,#0e1424);border:1px solid #2b385c;
+  border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px
+}
+.mg-box h3{margin:0;font-size:15px;display:flex;align-items:center;justify-content:space-between}
+.mg-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mg-input{
+  flex:1;min-width:110px;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:8px 10px;font-size:12px;font-family:'DM Mono',monospace;outline:none
+}
+.mg-input:focus{border-color:var(--cyan)}
+.mg-quick{padding:6px 9px;border-radius:8px;background:var(--panel3);border:1px solid var(--line);font-size:10px;font-weight:800}
+.mg-quick:hover{border-color:var(--green);color:var(--green)}
+.coin-stage{
+  height:74px;display:flex;align-items:center;justify-content:center;gap:16px;
+  background:rgba(8,12,22,.75);border:1px solid var(--line);border-radius:14px;padding:8px
+}
+.coin-disc{
+  width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;
+  background:radial-gradient(circle at 30% 30%,#ffe58f,#d48806);color:#231400;
+  border:3px solid #fff1b8;box-shadow:0 0 20px rgba(255,211,105,.35);transition:transform .8s cubic-bezier(.2,.8,.2,1)
+}
+.coin-disc.flipping{transform:rotateY(1080deg) scale(1.12)}
+.upgrader-stage{
+  display:flex;align-items:center;gap:14px;background:rgba(8,12,22,.75);
+  border:1px solid var(--line);border-radius:14px;padding:10px 14px
+}
+.wheel-wrap{position:relative;width:96px;height:96px;flex-shrink:0}
+.wheel-ring{
+  width:96px;height:96px;border-radius:50%;border:3px solid #2c3a5e;
+  box-shadow:0 0 22px rgba(0,0,0,.6);transition:background .2s
+}
+.wheel-needle{
+  position:absolute;left:50%;top:50%;width:3px;height:44px;background:#ffffff;
+  transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(0deg);
+  border-radius:3px;box-shadow:0 0 10px #fff;z-index:3
+}
+.wheel-center{
+  position:absolute;left:50%;top:50%;width:22px;height:22px;border-radius:50%;
+  background:#0d1221;border:2px solid var(--cyan);transform:translate(-50%,-50%);z-index:4
+}
+@media(max-width:720px){.minigame-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">$</div>
+      <div>CASH <span style="color:var(--green)">RNG</span></div>
+      <span class="ver-badge">v4.2 ANTI-CHEAT · SLOW DROPS · 10³⁹ LV · 10³⁶ UPG</span>
+    </div>
+    <div class="top-actions">
+      <a href="https://discord.gg/dMFFatd8dP" target="_blank" rel="noopener noreferrer" class="btn-discord" style="padding:9px 13px;border-radius:12px;font-size:12px;font-weight:800;background:linear-gradient(135deg,#5865F2,#4752C4);color:#ffffff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(88,101,242,.38);transition:.18s">💬 Discord</a>
+      <button type="button" class="btn-gold" id="openIndexBtn" onclick="openIndexModal()">📖 Index (Kolekcja)</button>
+      <button type="button" class="btn-accent" id="openMigrateBtn" onclick="openMigrationModal()">📥 Migracja (.html)</button>
+      <button type="button" class="btn-ghost" id="importJsonBtn" onclick="triggerJsonImport()">📂 Wczytaj zapis (.json)</button>
+      <button type="button" class="btn-ghost" id="exportSaveBtn" onclick="exportSave()">💾 Zapisz (.json)</button>
+      <button type="button" class="btn-ghost" id="prestigeBtn" onclick="doPrestige()">✨ Odrodzenie</button>
+      <button type="button" class="btn-danger" id="resetSaveBtn" onclick="resetSave()">🗑️ Reset</button>
+    </div>
+  </header>
+
+  <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none">
+
+  <div class="layout">
+    <main class="maincol">
+      <section class="hero" id="heroBox">
+        <div class="levelrow">
+          <div class="level">POZIOM <strong id="level">1</strong> · <span id="rankName" style="color:var(--cyan)">Rookie</span></div>
+          <div class="xp-wrap">
+            <div class="xp"><i id="xpbar" style="width:0%"></i></div>
+          </div>
+          <div class="level" id="xptext">0 / 60 XP</div>
+        </div>
+
+        <div class="cash-label">TWÓJ PORTFEL</div>
+        <div class="cash" id="cash"><span>$</span>0</div>
+        <div class="sub-bar">
+          <span class="income" id="income">+$0 / sekundę</span>
+          <span class="shard-tag" id="shardsDisplay">✦ 0 Odłamków Prestiżu (x1.00)</span>
+          <span style="color:var(--cyan)" id="playtimeDisplay">⏱️ Czas gry: 0s</span>
+        </div>
+
+        <div class="fever-box">
+          <div class="fever-head">
+            <span id="feverTitle">🔥 GORĄCZKA RNG (ŁADOWANIE)</span>
+            <span id="feverStatus">0% · x3 KASA i x2 SZCZĘŚCIE</span>
+          </div>
+          <div class="fever-bar"><i id="feverBar" style="width:0%"></i></div>
+        </div>
+
+        <div class="roll-wrap">
+          <div class="roll-controls">
+            <button type="button" class="roll-btn" id="rollBtn" onclick="doRoll()">🎲 ROLL <small id="rollTimeLabel">5.00s</small></button>
+            <button type="button" class="auto-toggle" id="autoToggleBtn" onclick="toggleAutoRoll()">
+              <span>🤖 AUTO ROLL</span>
+              <small id="autoBtnSub">OFF</small>
+            </button>
+          </div>
+          <div class="roll-stage" id="rollStage">
+            <div class="marker"></div>
+            <div class="reel" id="reel"></div>
+          </div>
+          <div class="result" id="result">Kliknij <strong>ROLL</strong> lub naciśnij <strong>SPACJĘ</strong>, aby zacząć!</div>
+        </div>
+      </section>
+
+      <section class="stats">
+        <div class="stat"><small>Łącznie zarobiono</small><b id="earned">$0</b></div>
+        <div class="stat"><small>Wykonane rolle</small><b id="rolls">0</b></div>
+        <div class="stat"><small>Najlepszy drop</small><b id="best">$0</b></div>
+        <div class="stat"><small>Kupione ulepszenia</small><b id="unlockedUpgradesCount">0 / 10³⁶</b></div>
+      </section>
+
+      <section class="attractions">
+        <div class="section-head">
+          <h2>🔥 Mega Rolle — Zbalansowane Losowania</h2>
+          <span>Znerfione nagrody pod tryb Hardcore</span>
+        </div>
+        <div class="attr-grid" style="margin-bottom:14px">
+          <div class="attr-card" style="border-color:rgba(94,242,166,.35);background:linear-gradient(150deg,rgba(94,242,166,.08),var(--panel2))">
+            <div>
+              <h3>🌅 Daily Mega Roll</h3>
+              <p>Darmowy roll raz na 24h! Znerfiony balans: gwarantuje min. RARE, wypłata od $25 000 do maks. $1 000 000.</p>
+            </div>
+            <button type="button" class="attr-btn" id="dailyMegaBtn" onclick="doMegaRoll('daily')" style="background:rgba(94,242,166,.2);border-color:rgba(94,242,166,.5);color:var(--green)">Odbierz Daily Mega Roll</button>
+          </div>
+          <div class="attr-card" style="border-color:rgba(176,140,255,.4);background:linear-gradient(150deg,rgba(176,140,255,.1),var(--panel2))">
+            <div>
+              <h3>👑 Weekly Mega Roll</h3>
+              <p>Roll raz na 7 dni o dawnej mocy Daily Roll! Gwarantuje min. EPIC i solidną pulę gotówki (do $15M).</p>
+            </div>
+            <button type="button" class="attr-btn" id="weeklyMegaBtn" onclick="doMegaRoll('weekly')" style="background:rgba(176,140,255,.22);border-color:rgba(176,140,255,.55);color:var(--purple)">Odbierz Weekly Mega Roll</button>
+          </div>
+          <div class="attr-card" style="border-color:rgba(255,211,105,.4);background:linear-gradient(150deg,rgba(255,211,105,.09),var(--panel2))">
+            <div>
+              <h3>🎰 Mega Roll ($500 000)</h3>
+              <p>Ryzykowny roll za $500 000 — może zwrócić wielokrotność, ale równie dobrze może dać mniej!</p>
+            </div>
+            <button type="button" class="attr-btn" id="paidMegaBtn" onclick="doMegaRoll('paid')" style="background:rgba(255,211,105,.2);border-color:rgba(255,211,105,.5);color:var(--gold)">Zakup Mega Roll ($500 000)</button>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:8px">
+          <h2>🎲 Kasyno RNG — Rzut Monetą & CS2 Upgrader</h2>
+          <span>Im wyższa stawka lub rzadszy cel, tym mniejsza szansa!</span>
+        </div>
+        <div class="minigame-grid" style="margin-bottom:14px">
+          <!-- COINFLIP -->
+          <div class="mg-box">
+            <h3>
+              <span>🪙 Rzut Monetą (Risk-Scaled)</span>
+              <span id="coinOddsBadge" style="font:700 11px 'DM Mono',monospace;color:var(--gold)">Szansa: 48.0%</span>
+            </h3>
+            <p style="margin:0;font-size:11px;color:var(--muted)">Wybierz stronę i stawkę. <b>Im więcej obstawisz</b> (kwotowo i % portfela), tym trudniej trafić (min. 8%, maks. 49%)!</p>
+            <div class="mg-row">
+              <button type="button" class="tab active" id="coinSideOrzel" onclick="setCoinSide('ORZEŁ')">🦅 ORZEŁ</button>
+              <button type="button" class="tab" id="coinSideReszka" onclick="setCoinSide('RESZKA')">👑 RESZKA</button>
+              <input type="number" class="mg-input" id="coinBetInput" min="10" value="100" placeholder="Stawka ($)">
+            </div>
+            <div class="mg-row">
+              <button type="button" class="mg-quick" onclick="setCoinBetPct(0.1)">10%</button>
+              <button type="button" class="mg-quick" onclick="setCoinBetPct(0.25)">25%</button>
+              <button type="button" class="mg-quick" onclick="setCoinBetPct(0.5)">50%</button>
+              <button type="button" class="mg-quick" onclick="setCoinBetPct(1)">MAX</button>
+            </div>
+            <div class="coin-stage">
+              <div class="coin-disc" id="coinDisc">$</div>
+              <div style="font-size:11.5px;line-height:1.45">
+                <div id="coinPayoutInfo" style="color:var(--green);font-weight:800">Wygrana: $200 (x2.00)</div>
+                <div id="coinStatusText" style="color:var(--muted)">Wybierz stawkę i rzuć monetą!</div>
+              </div>
+            </div>
+            <button type="button" class="attr-btn" id="coinFlipBtn" onclick="playCoinflip()" style="background:rgba(255,211,105,.2);border-color:rgba(255,211,105,.45);color:var(--gold);padding:10px">🪙 Rzuć monetą</button>
+          </div>
+
+          <!-- CS2 UPGRADER -->
+          <div class="mg-box">
+            <h3>
+              <span>🎡 Upgrader (Styl CS2)</span>
+              <span id="upgOddsBadge" style="font:700 11px 'DM Mono',monospace;color:var(--cyan)">Szansa: 46.00%</span>
+            </h3>
+            <p style="margin:0;font-size:11px;color:var(--muted)">Podaj kwotę wkładu oraz kwotę docelową. Im rzadszy / droższy cel względem wkładu, tym mniejsze zielone pole na kole!</p>
+            <div class="mg-row">
+              <div style="flex:1;min-width:110px">
+                <small style="display:block;font-size:10px;color:var(--muted);margin-bottom:3px">Dajesz ($):</small>
+                <input type="number" class="mg-input" id="upgInputVal" min="10" value="500" style="width:100%">
+              </div>
+              <div style="flex:1;min-width:110px">
+                <small style="display:block;font-size:10px;color:var(--muted);margin-bottom:3px">Chcesz dostać ($):</small>
+                <input type="number" class="mg-input" id="upgTargetVal" min="20" value="1000" style="width:100%">
+              </div>
+            </div>
+            <div class="mg-row">
+              <button type="button" class="mg-quick" onclick="setUpgMult(1.5)">x1.5</button>
+              <button type="button" class="mg-quick" onclick="setUpgMult(2)">x2</button>
+              <button type="button" class="mg-quick" onclick="setUpgMult(5)">x5</button>
+              <button type="button" class="mg-quick" onclick="setUpgMult(10)">x10</button>
+              <button type="button" class="mg-quick" onclick="setUpgMult(50)">x50 (Ultra)</button>
+            </div>
+            <div class="upgrader-stage">
+              <div class="wheel-wrap">
+                <div class="wheel-ring" id="upgWheelRing"></div>
+                <div class="wheel-needle" id="upgWheelNeedle"></div>
+                <div class="wheel-center"></div>
+              </div>
+              <div style="font-size:11.5px;line-height:1.45;flex:1">
+                <div id="upgTierLabel" style="color:var(--purple);font-weight:800">Cel: x2.00 (RARE)</div>
+                <div id="upgStatusText" style="color:var(--muted)">Zakręć kołem — traf w zielone pole!</div>
+              </div>
+            </div>
+            <button type="button" class="attr-btn" id="upgSpinBtn" onclick="playUpgrader()" style="background:rgba(92,225,230,.2);border-color:rgba(92,225,230,.45);color:var(--cyan);padding:10px">🎡 Zakręć Upgraderem</button>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:8px">
+          <h2>🎡 Atrakcje i mini-gry</h2>
+          <span>Dodatkowe sposoby na kasę, XP i bonusy</span>
+        </div>
+        <div class="attr-grid">
+          <div class="attr-card">
+            <div>
+              <h3>🎁 Tajemnicza Skrzynia</h3>
+              <p>Otwórz skrzynię z losowym mnożnikiem kasy i solidnym zastrzykiem XP.</p>
+            </div>
+            <button type="button" class="attr-btn" id="chestBtn" onclick="openMysteryChest()">Otwórz ($500)</button>
+          </div>
+          <div class="attr-card">
+            <div>
+              <h3>⚡ Impuls XP</h3>
+              <p>Natychmiastowy zastrzyk punktów doświadczenia, aby szybciej wbijać poziomy.</p>
+            </div>
+            <button type="button" class="attr-btn" id="xpBoostBtn" onclick="activateXpBoost()">Aktywuj (+65 XP)</button>
+          </div>
+          <div class="attr-card">
+            <div>
+              <h3>💥 Overdrive Gorączki</h3>
+              <p>Natychmiast napełnia pasek Gorączki RNG, uruchamiając tryb x3 kasy!</p>
+            </div>
+            <button type="button" class="attr-btn" id="overdriveBtn" onclick="triggerOverdrive()">Przeładuj ($2 500)</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="shop">
+        <div class="section-head">
+          <h2>⚡ Centrum ulepszeń (10³⁶ unikalnych ulepszeń — Hardcore)</h2>
+          <span id="boughtSummary">Kupione: 0 / 10³⁶</span>
+        </div>
+
+        <div class="shop-toolbar">
+          <input class="search-box" id="searchInput" type="text" placeholder="Szukaj po nazwie, efekcie lub #ID (np. #1000000000000)...">
+          <input class="jump-input" id="jumpUpgradeInput" type="text" placeholder="Skocz do #ID (np. 1e18)...">
+          <select class="tier-jump" id="tierJump">
+            <option value="all">Wszystkie (1 – 10³⁶ Undecylion)</option>
+            <option value="t1">Era I: Ziemska (#1 – #10⁶)</option>
+            <option value="t2">Era II: Orbitalna (#10⁶ – #10¹²)</option>
+            <option value="t3">Era III: Galaktyczna (#10¹² – #10²⁰)</option>
+            <option value="t4">Era IV: Kosmiczna (#10²⁰ – #10²⁸)</option>
+            <option value="t5">Era V: Absolutna (#10²⁸ – #10³⁶)</option>
+          </select>
+          <button type="button" class="buy-all-btn" id="buyAllBtn" onclick="buyAllAvailable()">⚡ BUY ALL (Kup wszystkie dostępne)</button>
+        </div>
+
+        <div class="tabs" id="tabs">
+          <button type="button" class="tab active" data-tab="all">Wszystkie</button>
+          <button type="button" class="tab" data-tab="roll">🎲 Roll</button>
+          <button type="button" class="tab" data-tab="auto">🤖 Automatyzacja</button>
+          <button type="button" class="tab" data-tab="luck">🍀 Szczęście</button>
+          <button type="button" class="tab" data-tab="money">💸 Ekonomia</button>
+          <button type="button" class="tab" data-tab="xp">🎓 Szybki Level</button>
+          <button type="button" class="tab" data-tab="special">✨ Specjalne</button>
+        </div>
+
+        <div class="upgrade-list" id="upgradeList"></div>
+
+        <div class="pagination">
+          <span id="pageInfo">Strona 1 / 50 000 000</span>
+          <div class="page-btns">
+            <button type="button" class="page-btn" id="firstPageBtn" onclick="goPage(1)">« Start</button>
+            <button type="button" class="page-btn" id="prevPageBtn" onclick="goPage(currentPage - 1)">‹ Poprzednia</button>
+            <button type="button" class="page-btn" id="nextPageBtn" onclick="goPage(currentPage + 1)">Następna ›</button>
+            <button type="button" class="page-btn" id="lastPageBtn" onclick="goLastPage()">Koniec »</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side">
+      <section class="side-card">
+        <h2>🏆 Ścieżka poziomów <span style="font-size:11px;color:var(--green)">Max 10³⁹ Lv.</span></h2>
+        <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="tab active" id="lvlModeNear" onclick="setLevelViewMode('near')">Twój poziom</button>
+          <button type="button" class="tab" id="lvlModeMilestones" onclick="setLevelViewMode('milestones')">Kamienie milowe (do 10³⁹)</button>
+          <input type="text" id="levelJumpInput" placeholder="Podgląd Lv (np. 1e20)..." style="width:135px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:11px;font-family:'DM Mono',monospace;outline:none">
+        </div>
+        <div class="level-list" id="levelList"></div>
+      </section>
+
+      <section class="side-card">
+        <h2>🎯 Szybkie zadania</h2>
+        <div id="questsList"></div>
+      </section>
+
+      <section class="side-card">
+        <h2>📌 Statystyki konta</h2>
+        <div class="stat-row"><div><b>Szczęście</b><small>Wpływa na rzadkie dropy</small></div><em id="luckStat">x1.00</em></div>
+        <div class="stat-row"><div><b>Wartość rolla</b><small>Mnożnik nagrody</small></div><em id="valueStat">x1.00</em></div>
+        <div class="stat-row"><div><b>Mnożnik XP</b><small>Szybsze awanse</small></div><em id="xpMultStat">x1.00</em></div>
+        <div class="stat-row"><div><b>Czas rolla</b><small>Czas animacji losowania</small></div><em id="timeStat">5.00s</em></div>
+        <div class="stat-row"><div><b>Auto roll</b><small>Automatyczne kręcenie</small></div><em id="autoStat">OFF</em></div>
+        <div class="stat-row"><div><b>Szansa na Jackpot x10</b><small>Dodatkowy mnożnik</small></div><em id="jackpotStat">0.0%</em></div>
+      </section>
+
+      <section class="side-card">
+        <h2>📜 Ostatnie dropy <button type="button" class="tab" style="padding:4px 8px;font-size:10px" onclick="openIndexModal()">Pełny Index »</button></h2>
+        <div class="history-list" id="historyList">
+          <div style="color:var(--muted);font-size:11px">Brak historii — zrób pierwszy roll!</div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="footer">CASH RNG v4.2 ANTI-CHEAT · ZASZYFROWANY PLAYTIME · ZBALANSOWANE DROPY · 10³⁹ LV · 10³⁶ UPG</div>
+</div>
+
+<!-- Index Modal -->
+<div class="modal-backdrop" id="indexModal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h3>📖 Index — Kolekcja Rzadkości i Historia Rolli</h3>
+      <button type="button" class="btn-ghost" onclick="closeIndexModal()">✕ Zamknij</button>
+    </div>
+    <p>Katalog bazowych <strong>20 klas</strong> + <strong>10³⁹ proceduralnych rzadkości</strong> (od COMMON aż po Duodecillion-Tier!).</p>
+
+    <div class="index-summary">
+      <div class="idx-stat"><small>Odkryte rzadkości</small><b id="idxDiscoveredCount">0 / 20</b></div>
+      <div class="idx-stat"><small>Zapisane rolle w Indexie</small><b id="idxTotalLogged">0</b></div>
+      <div class="idx-stat"><small>Najrzadszy drop</small><b id="idxRarestName">Brak</b></div>
+    </div>
+
+    <div class="index-scroll">
+      <div>
+        <div style="font-size:12px;font-weight:800;color:var(--cyan);margin-bottom:8px;text-transform:uppercase;letter-spacing:.8px">✨ Katalog Rzadkości (10³⁹ klas w grze)</div>
+        <div class="rarity-dex-grid" id="rarityDexGrid"></div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+          <div style="font-size:12px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:.8px">📜 Wszystkie Twoje Rolle</div>
+          <select class="tier-jump" id="indexRarityFilter" style="padding:5px 9px;font-size:11px">
+            <option value="all">Wszystkie rzadkości</option>
+          </select>
+        </div>
+        <div class="roll-log-table" id="indexRollLog"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Migration Modal -->
+<div class="modal-backdrop" id="migrateModal">
+  <div class="modal">
+    <h3>📥 Migracja zapisu ze starszej wersji (.html)</h3>
+    <p>Wybierz lub upuść plik <strong>.html</strong> ze starszej wersji <em>Cash RNG</em>. Gra automatycznie odczyta Twój zapis i przeniesie go do wersji v3.0.</p>
+    <input type="file" id="legacyFileInput" accept=".html,.htm" style="display:none">
+    <div class="dropzone" id="dropzone">
+      <div style="font-size:28px;margin-bottom:6px">📄</div>
+      <div style="font-size:13px;font-weight:800">Kliknij, aby wybrać plik Cash RNG.html lub przeciągnij go tutaj</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">Obsługuje zapisy z DOM oraz osadzone stany gry</div>
+    </div>
+    <div class="modal-preview" id="migratePreview"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" id="closeMigrateBtn" onclick="closeMigrationModal()">Anuluj</button>
+      <button type="button" class="btn-accent" id="applyMigrateBtn" onclick="applyMigration()" disabled>Zastosuj migrację</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Anti-Cheat Alert Modal -->
+<div class="modal-backdrop" id="antiCheatModal" style="z-index:120">
+  <div class="modal" style="border-color:var(--red);box-shadow:0 0 60px rgba(255,107,107,.45);text-align:center">
+    <div style="font-size:48px;margin-bottom:8px">🚨🛡️🚨</div>
+    <h3 style="color:var(--red);font-size:22px;margin-bottom:10px">WYKRYTO MANIPULACJĘ ZAPISEM!</h3>
+    <p id="antiCheatMsg" style="font-size:15px;color:#fff;font-weight:800;line-height:1.5;margin-bottom:12px">
+      O ty mały sprytny cwelku...
+    </p>
+    <p id="antiCheatDetails" style="font-size:12px;color:var(--muted);margin-bottom:18px"></p>
+    <div class="modal-actions" style="justify-content:center">
+      <button type="button" class="btn-danger" onclick="closeAntiCheatModal()" style="padding:10px 22px;font-size:13px">Zamknij (Zapis odrzucony)</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'cashrng_v4_2_anticheat_save';
+const AC_SECRET = 'CashRNG_v4_AntiCheat_Salt_981273_PL';
+
+// Exact BigInt constants for astronomical scales:
+// 10^36 = 1,000,000,000,000,000,000,000,000,000,000,000,000 (1 Undecillion upgrades)
+// 10^39 = 1,000,000,000,000,000,000,000,000,000,000,000,000,000 (1 Duodecillion levels & rarities)
+const TOTAL_UPGRADES_BIG = 1000000000000000000000000000000000000n;
+const MAX_LEVEL_BIG      = 1000000000000000000000000000000000000000n;
+const TOTAL_RARITIES_BIG = 1000000000000000000000000000000000000000n;
+
+// Base 20 visual tiers + infinite procedural sub-tiers up to 10^39 rarities!
+const BASE_RARITIES = [
+  { name:'COMMON',       cls:'r-common',       min:5,               max:25,              weight:650,     xp:10 },
+  { name:'UNCOMMON',     cls:'r-uncommon',     min:25,              max:85,              weight:240,     xp:18 },
+  { name:'RARE',         cls:'r-rare',         min:85,              max:280,             weight:95,      xp:32 },
+  { name:'EPIC',         cls:'r-epic',         min:280,             max:950,             weight:36,      xp:58 },
+  { name:'LEGENDARY',    cls:'r-legendary',    min:950,             max:3800,            weight:13,      xp:105 },
+  { name:'MYTHIC',       cls:'r-mythic',       min:3800,            max:16000,           weight:4.8,     xp:190 },
+  { name:'EXOTIC',       cls:'r-exotic',       min:16000,           max:70000,           weight:1.8,     xp:340 },
+  { name:'CELESTIAL',    cls:'r-celestial',    min:70000,           max:310000,          weight:0.68,    xp:600 },
+  { name:'ASTRAL',       cls:'r-astral',       min:310000,          max:1400000,         weight:0.25,    xp:1050 },
+  { name:'VOID',         cls:'r-void',         min:1400000,         max:6500000,         weight:0.095,   xp:1850 },
+  { name:'SINGULARITY',  cls:'r-singularity',  min:6500000,         max:32000000,        weight:0.035,   xp:3300 },
+  { name:'OMNIPOTENT',   cls:'r-omnipotent',   min:32000000,        max:160000000,       weight:0.013,   xp:5900 },
+  { name:'CHRONOS',      cls:'r-chronos',      min:160000000,       max:800000000,       weight:0.0048,  xp:10500 },
+  { name:'HYPERION',     cls:'r-hyperion',     min:800000000,       max:4000000000,      weight:0.0018,  xp:19000 },
+  { name:'TRANSCENDENT', cls:'r-transcendent', min:4000000000,      max:20000000000,     weight:0.00065, xp:34000 },
+  { name:'ETERNITY',     cls:'r-eternity',     min:20000000000,     max:100000000000,    weight:0.00024, xp:62000 },
+  { name:'PARADOX',      cls:'r-paradox',      min:100000000000,    max:550000000000,    weight:0.000088,xp:115000 },
+  { name:'GENESIS',      cls:'r-genesis',      min:550000000000,    max:3000000000000,   weight:0.000032,xp:210000 },
+  { name:'MULTIVERSE',   cls:'r-multiverse',   min:3000000000000,   max:18000000000000,  weight:0.000012,xp:390000 },
+  { name:'ABSOLUTE',     cls:'r-absolute',     min:18000000000000,  max:120000000000000, weight:0.000004,xp:780000 }
+];
+
+const RARITY_PREFIXES = ['Lesser','Standard','Polished','Refined','Radiant','Prismatic','Awakened','Ascended','Mythborn','Voidforged','Starborn','Chronal','Eldritch','Sovereign','Archon','Apex','Omega','Transcendent','Infinite','True'];
+
+// Generates any of the 10^39 unique rarities dynamically based on roll power & luck
+function getProceduralRarity(baseIdx, luck){
+  const base = BASE_RARITIES[baseIdx];
+  const logLuck = Math.max(0, Math.log10(Math.max(1, luck)));
+  // Sub-rank scales across 10^39 rarity spectrum as luck & level grow
+  const subTierExponent = Math.min(37, Math.floor(logLuck * 0.32 + baseIdx * 0.12));
+  const jitter = Math.floor(Math.random() * 50) + 1;
+  const rarityIdApprox = subTierExponent <= 2
+    ? (baseIdx * 50 + jitter)
+    : `~${jitter}×10^${subTierExponent}`;
+  const prefix = RARITY_PREFIXES[(baseIdx * 3 + subTierExponent + jitter) % RARITY_PREFIXES.length];
+  const scaleMult = Math.pow(1.16, Math.min(40, subTierExponent));
+  return {
+    name: subTierExponent === 0 ? `${prefix.toUpperCase()} ${base.name}` : `${prefix.toUpperCase()} ${base.name} [R-${rarityIdApprox}]`,
+    baseName: base.name,
+    cls: base.cls,
+    min: base.min * scaleMult,
+    max: base.max * scaleMult,
+    xp: Math.floor(base.xp * Math.pow(1.22, Math.min(35, subTierExponent)))
+  };
+}
+
+// Parse user input supporting both plain integers and scientific notation (e.g. "1e20" or "1000000") up to maxBig
+function parseBigInput(str, maxBig){
+  const clean = String(str || '').trim().replace(/[\s,_#]/g, '').toLowerCase();
+  if (!clean) return 1n;
+  try {
+    if (clean.includes('e')){
+      const [mantStr, expStr] = clean.split('e');
+      const exp = Math.max(0, Math.min(45, parseInt(expStr, 10) || 0));
+      const parts = mantStr.split('.');
+      const intPart = parts[0] || '1';
+      const fracPart = (parts[1] || '').slice(0, exp);
+      const zeros = Math.max(0, exp - fracPart.length);
+      let val = BigInt(intPart + fracPart + '0'.repeat(zeros));
+      if (val < 1n) val = 1n;
+      return val > maxBig ? maxBig : val;
+    }
+    const digitsOnly = clean.replace(/[^\d]/g, '');
+    if (!digitsOnly) return 1n;
+    let val = BigInt(digitsOnly);
+    if (val < 1n) val = 1n;
+    return val > maxBig ? maxBig : val;
+  } catch(e){
+    return 1n;
+  }
+}
+
+function fmtBig(b){
+  const s = BigInt(b).toString();
+  if (s.length <= 15) return Number(s).toLocaleString('pl-PL');
+  const exp = s.length - 1;
+  return `${s[0]}.${s.slice(1, 4)}×10^${exp}`;
+}
+
+function fmt(n){
+  const v = Number(n) || 0;
+  if (!Number.isFinite(v)) return '$∞';
+  if (v < 0) return '$0';
+  if (v >= 1e15) return '$' + v.toExponential(2).replace('+', '');
+  return '$' + Math.floor(v).toLocaleString('pl-PL');
+}
+
+// Realistic progression-matched rank eras across 10^39 levels (Hardcore XP curve!)
+const LEVEL_ERAS = [
+  { maxExp: 1,  titles: ['Broke Beginner','Penny Scavenger','Coin Collector','Pocket Saver','Street Hustler','Side Hustler','Cash Apprentice','Small Earner','Local Trader','Rising Grinder'] },
+  { maxExp: 2,  titles: ['Thousandaire Novice','Smart Saver','Budget Tactician','Shopkeeper','Cash Flipper','Junior Broker','Market Runner','Steady Earner','Profit Seeker','Thousandaire Pro'] },
+  { maxExp: 3,  titles: ['Ten-Thousandaire','Capital Starter','Venture Scout','Gold Accumulator','Vault Builder','Asset Manager','Trade Specialist','Portfolio Owner','Prime Investor','High Earner'] },
+  { maxExp: 5,  titles: ['Hundred-Thousandaire','Wealth Builder','Syndicate Partner','Equity Director','Fund Manager','Commercial Mogul','Capital Strategist','Fortune Crafter','Elite Financier','Millionaire'] },
+  { maxExp: 9,  titles: ['Multimillionaire','Venture Tycoon','Industry Baron','Billionaire','Multi-Billionaire','World Tycoon','Sovereign Banker','Titan of Industry','Apex Magnate','Trillionaire'] },
+  { maxExp: 15, titles: ['Quadrillionaire','Quintillionaire','Sextillionaire','Planetary Mogul','Orbital Baron','Solar Financier','Starlight Tycoon','Stellar Sovereign','Nebula Magnate','Galactic Baron'] },
+  { maxExp: 24, titles: ['Septillionaire','Octillionaire','Nonillionaire','Decillionaire','Quasar Emperor','Cosmic Archon','Astral Sovereign','Void Chancellor','Chrono Magnate','Infinity Broker'] },
+  { maxExp: 33, titles: ['Undecillionaire','Hyperion Lord','Transcendent Mogul','Eternity Warden','Paradox Sovereign','Genesis Architect','Singularity Emperor','Omni Financier','Reality Weaver','Multiverse Tycoon'] },
+  { maxExp: 40, titles: ['Duodecillionaire','Dimensional Overlord','Infinite Sovereign','Cosmic Ascendant','Eternal Architect','Omnipotent Baron','Absolute Magnate','Supreme RNG Avatar','Apex Transcendent','True Duodecillion Deity'] }
+];
+const ROMAN_SUBS = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+
+// BALANCED XP curve: easier levels so progression feels smooth & rewarding,
+// while rarity odds stay strict so top drops don't show up after 5 minutes!
+function xpRequiredForLevel(lvlBig){
+  const l = BigInt(lvlBig);
+  if (l <= 1n) return 0;
+  const n = Number(l - 1n);
+  if (!Number.isFinite(n) || n > 1e12){
+    const digits = (l - 1n).toString().length;
+    return Math.pow(10, Math.min(305, digits * 1.45));
+  }
+  // Lv 2 = 45 XP, Lv 10 = ~940 XP, Lv 100 = ~33,000 XP, Lv 1000 = ~1.5M XP
+  return Math.floor(35 * n + 10 * Math.pow(n, 1.72));
+}
+
+function levelFromXP(xp){
+  const safeXp = Math.max(0, Number(xp) || 0);
+  if (safeXp < 45) return 1n;
+  const approxN = Math.min(1e12, Math.ceil(Math.pow(safeXp / 10, 1 / 1.72)) + 5);
+  let lo = 1n;
+  let hi = BigInt(Math.max(2, approxN));
+  if (hi > MAX_LEVEL_BIG) hi = MAX_LEVEL_BIG;
+  let ans = 1n;
+  while (lo <= hi){
+    const mid = (lo + hi) >> 1n;
+    if (xpRequiredForLevel(mid) <= safeXp){
+      ans = mid;
+      lo = mid + 1n;
+    } else {
+      hi = mid - 1n;
+    }
+  }
+  return ans;
+}
+
+function getLevelTitle(lvlBig){
+  const l = BigInt(lvlBig);
+  const s = l.toString();
+  const digits = s.length;
+  const era = LEVEL_ERAS.find(e => digits <= e.maxExp) || LEVEL_ERAS[LEVEL_ERAS.length - 1];
+  const leading = Number(s.slice(0, 4));
+  const titleIdx = leading % era.titles.length;
+  const roman = ROMAN_SUBS[Number(l % 10n)];
+  return `${era.titles[titleIdx]} ${roman} · Lv.${fmtBig(l)}`;
+}
+
+// 10^36 (1 Undecillion) Unique Upgrades — Hardcore Scaling
+const UPGRADE_CATEGORIES = ['roll','auto','luck','money','xp','special'];
+const CATEGORY_ICONS = {
+  roll: ['⏩','⚡','💨','🌀','🚀','⏱️','🎯'],
+  auto: ['🤖','🔁','⚙️','🦾','🌐','🛰️','📡'],
+  luck: ['🍀','🔮','🌟','🧿','🌈','☄️','✨'],
+  money:['💵','💳','🏦','💎','👑','🪙','📈'],
+  xp:   ['🎓','📘','🧠','⚡','🔥','🏆','🌟'],
+  special:['🎰','🧲','🛸','♾️','🌌','💥','🔱']
+};
+const PREFIXES = ['Iron','Bronze','Steel','Quantum','Hyper','Turbo','Neon','Cyber','Astral','Golden','Ultra','Omega','Chrono','Prism','Solar','Phantom','Apex','Infinite','Stellar','Zenith'];
+const NOUNS = ['Engine','Core','Matrix','Catalyst','Pulse','Turbine','Vault','Beacon','Dynamo','Nexus','Forge','Drive','Relay','Orb','Protocol','Reactor','Singularity','Conduit','Monolith','Ascendant'];
+const EFFECTS_BY_CAT = {
+  roll:    { stat:'time',      label:'Skraca czas rolla' },
+  auto:    { stat:'autoSpeed', label:'Przyspiesza Auto Roll' },
+  luck:    { stat:'luck',      label:'Zwiększa szczęście' },
+  money:   { stat:'value',     label:'Zwiększa wartość rolla' },
+  xp:      { stat:'xpMult',    label:'Zwiększa zdobywane XP' },
+  special: { stat:'income',    label:'Dodaje dochód pasywny/s' }
+};
+
+function getUpgradeByBigIndex(idxBig){
+  // idxBig is 0n .. 10^36 - 1n
+  const numBig = idxBig + 1n;
+  const id = 'u' + numBig.toString();
+  const mod6 = Number(idxBig % 6n);
+  const cat = UPGRADE_CATEGORIES[mod6];
+  const icons = CATEGORY_ICONS[cat];
+  const icon = icons[Number((idxBig * 7n + (idxBig % 13n)) % BigInt(icons.length))];
+  const p = PREFIXES[Number((idxBig * 3n + idxBig / 17n) % BigInt(PREFIXES.length))];
+  const n = NOUNS[Number((idxBig * 11n + idxBig / 29n) % BigInt(NOUNS.length))];
+  const code = `#${fmtBig(numBig)}`;
+  const name = `${p} ${n} ${code}`;
+
+  const digits = numBig.toString().length; // 1 .. 37
+  // Hardcore level & cost scaling
+  const reqLevelBig = numBig <= 10n ? 1n : (numBig / 3n + BigInt(digits * 2));
+  const numFloat = Number(numBig);
+  let cost;
+  if (Number.isFinite(numFloat) && numFloat < 1e12){
+    // Hardcore steeper price curve: #1 = $60, #10 = $3,800, #100 = $290,000, #1000 = $24M
+    cost = Math.floor(60 * Math.pow(numFloat, 1.78) * Math.pow(1.003, Math.min(3500, numFloat)));
+  } else {
+    cost = Math.pow(10, Math.min(305, digits * 2.1));
+  }
+
+  if (numBig === 2n){
+    return {
+      id, numBig, code, name, icon, cat, cost: 350, reqLevelBig: 2n,
+      stat: 'auto', val: 1,
+      desc: 'Odblokowuje automatyczne losowanie (Auto Roll).'
+    };
+  }
+  if (cat === 'special' && numBig % 25n === 0n){
+    const jVal = +(0.0025 + Number(idxBig % 40n) * 0.0003).toFixed(4);
+    return {
+      id, numBig, code, name, icon, cat, cost, reqLevelBig,
+      stat: 'jackpot', val: jVal,
+      desc: `Zwiększa szansę na Jackpot x10 o +${(jVal*100).toFixed(2)}%.`
+    };
+  }
+  if (cat === 'special' && numBig % 15n === 0n){
+    const stVal = +(0.006 + Number(idxBig % 35n) * 0.0015).toFixed(3);
+    return {
+      id, numBig, code, name, icon, cat, cost, reqLevelBig,
+      stat: 'streak', val: stVal,
+      desc: `Każdy kolejny roll dodaje +${(stVal*100).toFixed(1)}% bonusu serii.`
+    };
+  }
+
+  const eff = EFFECTS_BY_CAT[cat];
+  let val, desc;
+  if (eff.stat === 'time' || eff.stat === 'autoSpeed'){
+    val = +(0.012 + Number(idxBig % 25n) * 0.0015).toFixed(3);
+    desc = `${eff.label} o ${val}s.`;
+  } else if (eff.stat === 'income'){
+    val = Math.max(1, Math.floor(1.0 * Math.pow(Math.min(1e12, numFloat || 1e12), 0.72)));
+    desc = `Dodaje +${fmt(val)} pasywnie co sekundę.`;
+  } else {
+    val = +(0.012 + Number(idxBig % 30n) * 0.004 + (digits - 1) * 0.25).toFixed(3);
+    desc = `${eff.label} o +${val}x.`;
+  }
+  return { id, numBig, code, name, icon, cat, cost, reqLevelBig, stat: eff.stat, val, desc };
+}
+
+function freshState(){
+  return {
+    cash: 0,
+    earned: 0,
+    rolls: 0,
+    best: 0,
+    xp: 0,
+    levelStr: '1',
+    bought: [],
+    bulkUnlockedStr: '0',
+    rolling: false,
+    autoEnabled: false,
+    streak: 0,
+    fever: 0,
+    feverTimer: 0,
+    playtimeSec: 0,
+    shards: 0,
+    chestCD: 0,
+    xpBoostCD: 0,
+    lastDailyMega: 0,
+    lastWeeklyMega: 0,
+    history: [],
+    rarityStats: {},
+    quests: [
+      { id:'q1', title:'Rozgrzewka Hardcore', desc:'Wykonaj 25 rolli', type:'rolls', target:25, rewardCash:350, rewardXP:120, claimed:false },
+      { id:'q2', title:'Pierwsze oszczędności', desc:'Zarób łącznie $3 000', type:'earned', target:3000, rewardCash:1100, rewardXP:260, claimed:false },
+      { id:'q3', title:'Inżynier ulepszeń', desc:'Kup 12 ulepszeń', type:'upgrades', target:12, rewardCash:3200, rewardXP:520, claimed:false },
+      { id:'q4', title:'Wspinaczka w górę', desc:'Osiągnij poziom 15', type:'level', target:15, rewardCash:14000, rewardXP:2400, claimed:false },
+      { id:'q5', title:'Weteran RNG', desc:'Osiągnij poziom 50', type:'level', target:50, rewardCash:180000, rewardXP:35000, claimed:false }
+    ]
+  };
+}
+
+let state = freshState();
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if (saved && typeof saved === 'object'){
+    state = { ...freshState(), ...saved, rolling: false };
+    if (!Array.isArray(state.bought)) state.bought = [];
+    if (!Array.isArray(state.history)) state.history = [];
+    if (!state.rarityStats || typeof state.rarityStats !== 'object') state.rarityStats = {};
+    if (!Array.isArray(state.quests)) state.quests = freshState().quests;
+  }
+} catch(e){}
+
+let activeTab = 'all';
+let levelViewMode = 'near';
+let previewCenterLevelBig = null;
+let activeTierRange = 'all';
+let searchQuery = '';
+let currentPageBig = 1n;
+const PAGE_SIZE_BIG = 20n;
+let autoTimer = null;
+let rollTimeout = null;
+let toastTimer = null;
+let pendingMigrationState = null;
+
+// Minigame state
+let selectedCoinSide = 'ORZEŁ';
+let coinFlipping = false;
+let upgSpinning = false;
+let upgCurrentAngle = 0;
+
+function notify(msg){
+  const t = $('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2700);
+}
+
+function getBulkBig(){
+  try { return BigInt(state.bulkUnlockedStr || '0'); } catch(e){ return 0n; }
+}
+function getLevelBig(){
+  try { return BigInt(state.levelStr || '1'); } catch(e){ return 1n; }
+}
+
+function isUpgradeBought(numBig, boughtSet){
+  if (numBig <= getBulkBig()) return true;
+  return boughtSet ? boughtSet.has('u' + numBig.toString()) : state.bought.includes('u' + numBig.toString());
+}
+
+function getTotalBoughtBig(){
+  const bulk = getBulkBig();
+  let extra = 0n;
+  for (const id of state.bought){
+    try {
+      const n = BigInt(String(id).slice(1));
+      if (n > bulk) extra += 1n;
+    } catch(e){}
+  }
+  return bulk + extra;
+}
+
+function getStats(){
+  const prestigeMult = 1 + (state.shards || 0) * 0.20;
+  const feverCashMult = state.feverTimer > 0 ? 3 : 1;
+  const feverLuckMult = state.feverTimer > 0 ? 2 : 1;
+
+  // Hardcore base stats: slower base roll (5.5s) and tighter luck
+  let s = {
+    time: 5.5,
+    auto: false,
+    autoSpeed: 5.0,
+    luck: 1.0,
+    value: 1.0,
+    xpMult: 1.0,
+    streak: 0,
+    income: 0,
+    jackpot: 0,
+    prestigeMult,
+    feverCashMult,
+    feverLuckMult
+  };
+
+  const applyU = (u) => {
+    if (u.stat === 'time') s.time = Math.max(0.45, s.time - u.val);
+    else if (u.stat === 'auto') s.auto = true;
+    else if (u.stat === 'autoSpeed') s.autoSpeed = Math.max(0.55, s.autoSpeed - u.val);
+    else if (u.stat === 'luck') s.luck += u.val;
+    else if (u.stat === 'value') s.value += u.val;
+    else if (u.stat === 'xpMult') s.xpMult += u.val;
+    else if (u.stat === 'streak') s.streak += u.val;
+    else if (u.stat === 'income') s.income += u.val;
+    else if (u.stat === 'jackpot') s.jackpot += u.val;
+  };
+
+  const bulk = getBulkBig();
+  const exactLimit = bulk < 5000n ? Number(bulk) : 5000;
+  for (let n = 1; n <= exactLimit; n++){
+    applyU(getUpgradeByBigIndex(BigInt(n - 1)));
+  }
+  if (bulk > 5000n){
+    const extraNum = Number(bulk - 5000n);
+    const safeExtra = Number.isFinite(extraNum) ? extraNum : 1e15;
+    s.luck += safeExtra * 0.04;
+    s.value += safeExtra * 0.06;
+    s.xpMult += safeExtra * 0.12;
+    s.income += Math.floor(safeExtra * 6);
+    s.jackpot = Math.min(0.75, s.jackpot + safeExtra * 0.00005);
+  }
+
+  for (const id of state.bought){
+    try {
+      const numBig = BigInt(String(id).slice(1));
+      if (numBig <= bulk || numBig > TOTAL_UPGRADES_BIG) continue;
+      applyU(getUpgradeByBigIndex(numBig - 1n));
+    } catch(e){}
+  }
+
+  s.luck *= feverLuckMult;
+  s.value *= prestigeMult * feverCashMult;
+  s.income *= prestigeMult * feverCashMult;
+  s.xpMult *= prestigeMult;
+  return s;
+}
+
+function save(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, rolling: false }));
+  } catch(e){}
+}
+
+function chooseBaseRarityIndex(luck, minIdx = 0){
+  const weights = [];
+  for (let i = minIdx; i < BASE_RARITIES.length; i++){
+    const r = BASE_RARITIES[i];
+    const w = (i === 0) ? r.weight / Math.pow(luck, 0.14) : r.weight * Math.pow(luck, i * 0.11);
+    weights.push({ idx: i, w });
+  }
+  const total = weights.reduce((a,b) => a + b.w, 0);
+  let rnd = Math.random() * total;
+  for (const item of weights){
+    rnd -= item.w;
+    if (rnd <= 0) return item.idx;
+  }
+  return minIdx;
+}
+
+function computeDrop(s){
+  const baseIdx = chooseBaseRarityIndex(s.luck, 0);
+  const rarity = getProceduralRarity(baseIdx, s.luck);
+  const raw = rarity.min + Math.random() * (rarity.max - rarity.min);
+  const streakMult = 1 + Math.min(5, s.streak * state.streak);
+  const isJackpot = Math.random() < s.jackpot;
+  const amount = Math.max(1, Math.floor(raw * s.value * streakMult * (isJackpot ? 10 : 1)));
+  const lvlNum = Math.min(1e9, Number(getLevelBig()));
+  const xpGain = Math.max(14, Math.floor(rarity.xp * s.xpMult * (1.35 + lvlNum * 0.06)));
+  return { rarity, amount, xpGain, isJackpot };
+}
+
+function cardHTML(rarity, amount){
+  return `<div class="reel-card ${rarity.cls}"><b>${fmt(amount)}</b><small>${rarity.name}</small></div>`;
+}
+
+function finishRoll(win){
+  const prevLevelBig = getLevelBig();
+  state.rolling = false;
+  state.cash += win.amount;
+  state.earned += win.amount;
+  state.rolls += 1;
+  state.best = Math.max(state.best, win.amount);
+  state.xp += win.xpGain;
+  state.streak += 1;
+  const newLevelBig = levelFromXP(state.xp);
+  state.levelStr = newLevelBig.toString();
+
+  const dexKey = win.rarity.baseName || win.rarity.name;
+  if (!state.rarityStats[dexKey]){
+    state.rarityStats[dexKey] = { count: 0, best: 0 };
+  }
+  state.rarityStats[dexKey].count += 1;
+  state.rarityStats[dexKey].best = Math.max(state.rarityStats[dexKey].best, win.amount);
+
+  if (state.feverTimer <= 0){
+    state.fever = Math.min(100, state.fever + 9); // Harder fever charge (9% per roll)
+    if (state.fever >= 100){
+      state.fever = 0;
+      state.feverTimer = 15;
+      notify('🔥 GORĄCZKA RNG AKTYWNA! x3 KASA i x2 SZCZĘŚCIE przez 15s!');
+    }
+  }
+
+  state.history.unshift({
+    rollNum: state.rolls,
+    amount: win.amount,
+    rarity: win.rarity.name,
+    baseName: dexKey,
+    cls: win.rarity.cls,
+    jp: win.isJackpot,
+    time: new Date().toLocaleTimeString('pl-PL', { hour:'2-digit', minute:'2-digit', second:'2-digit' })
+  });
+  if (state.history.length > 500) state.history.pop();
+
+  const jpTag = win.isJackpot ? ' 🎰 JACKPOT x10!' : '';
+  $('result').innerHTML = `Wypadło <strong>${fmt(win.amount)}</strong> · <span style="font-weight:800">${win.rarity.name}</span> (+${win.xpGain} XP)${jpTag}`;
+  if (newLevelBig > prevLevelBig){
+    notify(`🎉 Awans na poziom ${fmtBig(newLevelBig)} (${getLevelTitle(newLevelBig)})!`);
+  }
+  $('rollBtn').disabled = false;
+  render();
+}
+
+function doRoll(){
+  if (state.rolling) return;
+  const s = getStats();
+  state.rolling = true;
+  $('rollBtn').disabled = true;
+  $('rollBtn').innerHTML = `⏳ ROLLING... <small>${s.time.toFixed(2)}s</small>`;
+  $('result').textContent = 'Losowanie w toku...';
+
+  const cards = [];
+  for (let i = 0; i < 40; i++){
+    const idx = chooseBaseRarityIndex(s.luck, 0);
+    const r = getProceduralRarity(idx, s.luck);
+    const a = Math.floor((r.min + Math.random() * (r.max - r.min)) * s.value);
+    cards.push(cardHTML(r, a));
+  }
+  const win = computeDrop(s);
+  const winIdx = 28;
+  cards[winIdx] = cardHTML(win.rarity, win.amount);
+
+  const reel = $('reel');
+  const stage = $('rollStage');
+  reel.innerHTML = cards.join('');
+  reel.style.transition = 'none';
+  reel.style.transform = 'translateX(0px)';
+
+  const stageWidth = (stage && stage.clientWidth) ? stage.clientWidth : 640;
+  const target = -(winIdx * 132 + 61 - stageWidth / 2);
+
+  void reel.offsetWidth;
+  reel.style.transition = `transform ${s.time}s cubic-bezier(.08,.75,.12,1)`;
+  reel.style.transform = `translateX(${target}px)`;
+
+  clearTimeout(rollTimeout);
+  rollTimeout = setTimeout(() => finishRoll(win), Math.floor(s.time * 1000) + 60);
+}
+
+// Virtual O(1) BigInt pagination across 10^36 upgrades!
+function getRangeBoundsBig(){
+  if (activeTierRange === 't1') return [1n, 1000000n];
+  if (activeTierRange === 't2') return [1000001n, 1000000000000n];
+  if (activeTierRange === 't3') return [1000000000001n, 100000000000000000000n];
+  if (activeTierRange === 't4') return [100000000000000000001n, 10000000000000000000000000000n];
+  if (activeTierRange === 't5') return [10000000000000000000000000001n, TOTAL_UPGRADES_BIG];
+  return [1n, TOTAL_UPGRADES_BIG];
+}
+
+function getVirtualPageData(){
+  const [rStart, rEnd] = getRangeBoundsBig();
+  const q = searchQuery.trim().toLowerCase();
+
+  if (/^#?(\d+(?:e\+?\d+)?)$/i.test(q)){
+    const targetNum = parseBigInput(q, TOTAL_UPGRADES_BIG);
+    return { totalCountBig: 1n, items: [getUpgradeByBigIndex(targetNum - 1n)] };
+  }
+
+  if (q){
+    const matches = [];
+    const scanMax = rStart + 35000n < rEnd ? rStart + 35000n : rEnd;
+    for (let num = rStart; num <= scanMax; num += 1n){
+      const u = getUpgradeByBigIndex(num - 1n);
+      if (activeTab !== 'all' && u.cat !== activeTab) continue;
+      if (u.name.toLowerCase().includes(q) || u.desc.toLowerCase().includes(q)){
+        matches.push(u);
+        if (matches.length >= 400) break;
+      }
+    }
+    const pNum = Number(currentPageBig);
+    const startIdx = (pNum - 1) * 20;
+    return { totalCountBig: BigInt(matches.length), items: matches.slice(startIdx, startIdx + 20) };
+  }
+
+  if (activeTab === 'all'){
+    const totalCountBig = rEnd - rStart + 1n;
+    const totalPagesBig = (totalCountBig + PAGE_SIZE_BIG - 1n) / PAGE_SIZE_BIG;
+    if (currentPageBig > totalPagesBig) currentPageBig = totalPagesBig;
+    if (currentPageBig < 1n) currentPageBig = 1n;
+    const firstNum = rStart + (currentPageBig - 1n) * PAGE_SIZE_BIG;
+    const items = [];
+    for (let i = 0n; i < PAGE_SIZE_BIG; i += 1n){
+      const n = firstNum + i;
+      if (n > rEnd) break;
+      items.push(getUpgradeByBigIndex(n - 1n));
+    }
+    return { totalCountBig, items };
+  } else {
+    const catIdx = BigInt(UPGRADE_CATEGORIES.indexOf(activeTab));
+    let firstCatNum = rStart;
+    while ((firstCatNum - 1n) % 6n !== catIdx) firstCatNum += 1n;
+    if (firstCatNum > rEnd) return { totalCountBig: 0n, items: [] };
+    const totalCountBig = (rEnd - firstCatNum) / 6n + 1n;
+    const totalPagesBig = (totalCountBig + PAGE_SIZE_BIG - 1n) / PAGE_SIZE_BIG;
+    if (currentPageBig > totalPagesBig) currentPageBig = totalPagesBig;
+    if (currentPageBig < 1n) currentPageBig = 1n;
+    const pageStartNum = firstCatNum + (currentPageBig - 1n) * PAGE_SIZE_BIG * 6n;
+    const items = [];
+    for (let i = 0n; i < PAGE_SIZE_BIG; i += 1n){
+      const n = pageStartNum + i * 6n;
+      if (n > rEnd) break;
+      items.push(getUpgradeByBigIndex(n - 1n));
+    }
+    return { totalCountBig, items };
+  }
+}
+
+function renderUpgrades(){
+  const { totalCountBig, items } = getVirtualPageData();
+  const totalPagesBig = totalCountBig > 0n ? (totalCountBig + PAGE_SIZE_BIG - 1n) / PAGE_SIZE_BIG : 1n;
+  if (currentPageBig > totalPagesBig) currentPageBig = totalPagesBig;
+  if (currentPageBig < 1n) currentPageBig = 1n;
+
+  const boughtSet = new Set(state.bought);
+  const curLvlBig = getLevelBig();
+
+  $('upgradeList').innerHTML = items.map(u => {
+    const bought = isUpgradeBought(u.numBig, boughtSet);
+    const locked = curLvlBig < u.reqLevelBig;
+    const canBuy = !bought && !locked && state.cash >= u.cost;
+    return `
+      <article class="upgrade ${locked ? 'locked' : ''}">
+        <div class="u-icon">${u.icon}</div>
+        <div class="u-info">
+          <div>
+            <div class="u-top">
+              <h3>${u.name}</h3>
+              <span class="u-code">${u.code}</span>
+            </div>
+            <p>${u.desc}${locked ? ` · Wymaga poz. ${fmtBig(u.reqLevelBig)}` : ''}</p>
+          </div>
+          <div class="u-bottom">
+            <small>${bought ? '✓ KUPIONO' : fmt(u.cost)}</small>
+            <button type="button" class="buy" data-buy="${u.id}" ${!canBuy ? 'disabled' : ''}>
+              ${bought ? 'MAX' : locked ? 'LOCKED' : 'KUP'}
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('') || `<div style="color:var(--muted);font-size:12px;grid-column:1/-1;padding:18px;text-align:center">Brak ulepszeń spełniających filtry.</div>`;
+
+  $('pageInfo').textContent = `Dostępne: ${fmtBig(totalCountBig)} · Strona ${fmtBig(currentPageBig)} / ${fmtBig(totalPagesBig)}`;
+  $('firstPageBtn').disabled = currentPageBig <= 1n;
+  $('prevPageBtn').disabled = currentPageBig <= 1n;
+  $('nextPageBtn').disabled = currentPageBig >= totalPagesBig;
+  $('lastPageBtn').disabled = currentPageBig >= totalPagesBig;
+  $('boughtSummary').textContent = `Kupione: ${fmtBig(getTotalBoughtBig())} / 10³⁶`;
+}
+
+function buyAllAvailable(){
+  const boughtSet = new Set(state.bought);
+  const curLvlBig = getLevelBig();
+  let boughtCount = 0;
+  let totalSpent = 0;
+
+  let cursor = getBulkBig() + 1n;
+  let safetySteps = 0;
+  while (cursor <= TOTAL_UPGRADES_BIG && safetySteps < 200000){
+    safetySteps++;
+    const idStr = 'u' + cursor.toString();
+    if (boughtSet.has(idStr)){
+      state.bulkUnlockedStr = cursor.toString();
+      cursor += 1n;
+      continue;
+    }
+    const u = getUpgradeByBigIndex(cursor - 1n);
+    if (curLvlBig < u.reqLevelBig || state.cash < u.cost) break;
+    state.cash -= u.cost;
+    totalSpent += u.cost;
+    state.bulkUnlockedStr = cursor.toString();
+    if (u.stat === 'auto') state.autoEnabled = true;
+    boughtCount++;
+    cursor += 1n;
+  }
+
+  const { items } = getVirtualPageData();
+  for (const u of items){
+    if (!isUpgradeBought(u.numBig, boughtSet) && curLvlBig >= u.reqLevelBig && state.cash >= u.cost){
+      state.cash -= u.cost;
+      totalSpent += u.cost;
+      state.bought.push(u.id);
+      boughtSet.add(u.id);
+      if (u.stat === 'auto') state.autoEnabled = true;
+      boughtCount++;
+    }
+  }
+
+  const finalBulk = getBulkBig();
+  if (state.bought.length > 0 && finalBulk > 0n){
+    state.bought = state.bought.filter(id => {
+      try { return BigInt(id.slice(1)) > finalBulk; } catch(e){ return false; }
+    });
+  }
+
+  if (boughtCount === 0){
+    notify('Brak dostępnych ulepszeń do kupienia (za mało kasy lub za niski poziom).');
+    return;
+  }
+  notify(`⚡ BUY ALL: Kupiono ${boughtCount.toLocaleString('pl-PL')} ulepszeń za ${fmt(totalSpent)}!`);
+  render();
+}
+
+function goPage(pBig){
+  currentPageBig = BigInt(pBig);
+  renderUpgrades();
+}
+
+function goLastPage(){
+  const { totalCountBig } = getVirtualPageData();
+  currentPageBig = totalCountBig > 0n ? (totalCountBig + PAGE_SIZE_BIG - 1n) / PAGE_SIZE_BIG : 1n;
+  renderUpgrades();
+}
+
+function setLevelViewMode(mode){
+  levelViewMode = mode;
+  previewCenterLevelBig = null;
+  if ($('lvlModeNear')) $('lvlModeNear').classList.toggle('active', mode === 'near');
+  if ($('lvlModeMilestones')) $('lvlModeMilestones').classList.toggle('active', mode === 'milestones');
+  renderLevels();
+}
+
+function fmtCompactXP(n){
+  const v = Number(n) || 0;
+  if (!Number.isFinite(v) || v >= 1e15) return v.toExponential(2).replace('+', '');
+  return Math.floor(v).toLocaleString('pl-PL');
+}
+
+function renderLevels(){
+  const curLvlBig = getLevelBig();
+  const levelsToShow = [];
+  if (levelViewMode === 'milestones'){
+    const milestones = [
+      1n, 10n, 50n, 100n, 1000n, 100000n,
+      1000000000n, 1000000000000000n, 1000000000000000000000n,
+      1000000000000000000000000000n, 1000000000000000000000000000000000n,
+      MAX_LEVEL_BIG
+    ];
+    for (const m of milestones) levelsToShow.push(m);
+  } else {
+    const anchor = previewCenterLevelBig || curLvlBig;
+    const start = anchor > 5n ? anchor - 5n : 1n;
+    for (let i = 0n; i < 22n; i += 1n){
+      const l = start + i;
+      if (l > MAX_LEVEL_BIG) break;
+      levelsToShow.push(l);
+    }
+  }
+
+  const items = levelsToShow.map(l => {
+    const reqXP = xpRequiredForLevel(l);
+    const unlocked = curLvlBig >= l;
+    const isCurrent = curLvlBig === l;
+    return `
+      <div class="level-item" style="${isCurrent ? 'border-color:var(--green);box-shadow:0 0 0 1px rgba(94,242,166,.25)' : ''}">
+        <div class="level-num" style="width:auto;min-width:38px;padding:0 6px;font-size:10px">${fmtBig(l)}</div>
+        <div>
+          <b>${getLevelTitle(l)}${isCurrent ? ' <span style="color:var(--green);font-size:10px">(TY)</span>' : ''}</b>
+          <small>${l === 1n ? 'Start gry' : fmtCompactXP(reqXP) + ' XP'}</small>
+        </div>
+        <span class="status ${unlocked ? '' : 'lock'}">${unlocked ? 'OK' : 'LOCK'}</span>
+      </div>
+    `;
+  });
+  $('levelList').innerHTML = items.join('');
+}
+
+function getQuestProgress(q){
+  if (q.type === 'rolls') return state.rolls;
+  if (q.type === 'earned') return state.earned;
+  if (q.type === 'upgrades') return Number(getTotalBoughtBig());
+  if (q.type === 'level') return Number(getLevelBig());
+  return 0;
+}
+
+function renderQuests(){
+  $('questsList').innerHTML = state.quests.map(q => {
+    const cur = getQuestProgress(q);
+    const pct = Math.min(100, Math.floor((cur / q.target) * 100));
+    const done = cur >= q.target;
+    return `
+      <div class="quest">
+        <div class="quest-top">
+          <b>${q.title}</b>
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--gold)">+${fmt(q.rewardCash)} · +${q.rewardXP} XP</span>
+        </div>
+        <div class="quest-bar"><i style="width:${pct}%"></i></div>
+        <div class="quest-foot">
+          <span>${q.desc} (${Math.min(cur,q.target).toLocaleString('pl-PL')}/${q.target.toLocaleString('pl-PL')})</span>
+          ${q.claimed
+            ? '<span style="color:var(--green);font-weight:800">ODEBRANO</span>'
+            : done
+              ? `<button type="button" class="claim-btn" data-claim="${q.id}">ODBIERZ</button>`
+              : '<span>W toku</span>'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderHistory(){
+  if (!state.history.length){
+    $('historyList').innerHTML = `<div style="color:var(--muted);font-size:11px">Brak historii — zrób pierwszy roll!</div>`;
+    return;
+  }
+  $('historyList').innerHTML = state.history.slice(0, 10).map(h => `
+    <div class="h-item">
+      <span class="${h.cls}" style="font-weight:800;overflow:hidden;text-overflow:ellipsis;max-width:210px">${h.rarity}${h.jp ? ' 🎰' : ''}</span>
+      <span style="color:var(--green);font-weight:700">${fmt(h.amount)}</span>
+    </div>
+  `).join('');
+}
+
+function render(){
+  const newLvlBig = levelFromXP(state.xp);
+  state.levelStr = newLvlBig.toString();
+  const s = getStats();
+
+  $('level').textContent = fmtBig(newLvlBig);
+  $('rankName').textContent = getLevelTitle(newLvlBig);
+
+  const curReq = xpRequiredForLevel(newLvlBig);
+  const nextReq = xpRequiredForLevel(newLvlBig + 1n);
+  const xpPct = Math.max(0, Math.min(100, ((state.xp - curReq) / Math.max(1, nextReq - curReq)) * 100));
+  $('xpbar').style.width = xpPct + '%';
+  $('xptext').textContent = `${fmtCompactXP(state.xp - curReq)} / ${fmtCompactXP(nextReq - curReq)} XP`;
+
+  $('cash').innerHTML = `<span>$</span>${fmt(state.cash).slice(1)}`;
+  $('income').textContent = `+${fmt(s.income)} / sekundę`;
+  $('shardsDisplay').textContent = `✦ ${state.shards} Odłamków Prestiżu (x${s.prestigeMult.toFixed(2)})`;
+  if ($('playtimeDisplay')) $('playtimeDisplay').textContent = `⏱️ Czas gry: ${formatPlaytime(state.playtimeSec || 0)}`;
+
+  $('heroBox').classList.toggle('fever-active', state.feverTimer > 0);
+  if (state.feverTimer > 0){
+    $('feverTitle').textContent = `🔥 GORĄCZKA AKTYWNA (${state.feverTimer}s)`;
+    $('feverStatus').textContent = `x3 KASA i x2 SZCZĘŚCIE!`;
+    $('feverBar').style.width = Math.min(100, (state.feverTimer / 15) * 100) + '%';
+  } else {
+    $('feverTitle').textContent = `🔥 GORĄCZKA RNG (ŁADOWANIE)`;
+    $('feverStatus').textContent = `${state.fever}% · x3 KASA i x2 SZCZĘŚCIE`;
+    $('feverBar').style.width = state.fever + '%';
+  }
+
+  if (!state.rolling){
+    $('rollBtn').disabled = false;
+    $('rollBtn').innerHTML = `🎲 ROLL <small>${s.time.toFixed(2)}s</small>`;
+  }
+
+  const autoActive = s.auto && state.autoEnabled;
+  $('autoToggleBtn').classList.toggle('on', autoActive);
+  $('autoBtnSub').textContent = !s.auto ? 'BRAK ULEPSZENIA' : (state.autoEnabled ? `ON · ${s.autoSpeed.toFixed(2)}s` : 'OFF');
+
+  $('earned').textContent = fmt(state.earned);
+  $('rolls').textContent = state.rolls.toLocaleString('pl-PL');
+  $('best').textContent = fmt(state.best);
+  $('unlockedUpgradesCount').textContent = `${fmtBig(getTotalBoughtBig())} / 10³⁶`;
+
+  $('luckStat').textContent = `x${s.luck.toFixed(2)}`;
+  $('valueStat').textContent = `x${s.value.toFixed(2)}`;
+  $('xpMultStat').textContent = `x${s.xpMult.toFixed(2)}`;
+  $('timeStat').textContent = `${s.time.toFixed(2)}s`;
+  $('autoStat').textContent = autoActive ? `ON · ${s.autoSpeed.toFixed(2)}s` : (s.auto ? 'PAUZA' : 'OFF');
+  $('jackpotStat').textContent = `${(s.jackpot * 100).toFixed(2)}%`;
+
+  $('chestBtn').disabled = state.chestCD > 0 || state.cash < 500;
+  $('chestBtn').textContent = state.chestCD > 0 ? `Odnowienie (${state.chestCD}s)` : `Otwórz ($500)`;
+
+  $('xpBoostBtn').disabled = state.xpBoostCD > 0;
+  $('xpBoostBtn').textContent = state.xpBoostCD > 0 ? `Odnowienie (${state.xpBoostCD}s)` : `Aktywuj (+${Math.floor(65 * s.xpMult)} XP)`;
+
+  const overdriveCost = 2500;
+  $('overdriveBtn').disabled = state.feverTimer > 0 || state.cash < overdriveCost;
+  $('overdriveBtn').textContent = state.feverTimer > 0 ? 'Gorączka trwa!' : `Przeładuj (${fmt(overdriveCost)})`;
+
+  const now = Date.now();
+  const dayMs = 24 * 60 * 60 * 1000;
+  const weekMs = 7 * dayMs;
+  const dailyRem = Math.max(0, (state.lastDailyMega || 0) + dayMs - now);
+  const weeklyRem = Math.max(0, (state.lastWeeklyMega || 0) + weekMs - now);
+
+  if ($('dailyMegaBtn')){
+    $('dailyMegaBtn').disabled = state.rolling || dailyRem > 0;
+    $('dailyMegaBtn').textContent = dailyRem > 0 ? `Za ${formatDuration(dailyRem)}` : '🌅 Odbierz Daily Mega Roll';
+  }
+  if ($('weeklyMegaBtn')){
+    $('weeklyMegaBtn').disabled = state.rolling || weeklyRem > 0;
+    $('weeklyMegaBtn').textContent = weeklyRem > 0 ? `Za ${formatDuration(weeklyRem)}` : '👑 Odbierz Weekly Mega Roll';
+  }
+  if ($('paidMegaBtn')){
+    $('paidMegaBtn').disabled = state.rolling || state.cash < 500000;
+    $('paidMegaBtn').textContent = '🎰 Kup Mega Roll ($500 000)';
+  }
+
+  const prestigeCost = 500000;
+  $('prestigeBtn').textContent = `✨ Odrodzenie (${fmt(prestigeCost)})`;
+
+  updateCoinflipPreview();
+  updateUpgraderPreview();
+  renderUpgrades();
+  renderLevels();
+  renderQuests();
+  renderHistory();
+  save();
+  syncAutoLoop();
+}
+
+function syncAutoLoop(){
+  clearInterval(autoTimer);
+  const s = getStats();
+  if (s.auto && state.autoEnabled){
+    autoTimer = setInterval(() => {
+      if (!state.rolling) doRoll();
+    }, Math.max(550, s.autoSpeed * 1000));
+  }
+}
+
+function toggleAutoRoll(){
+  const s = getStats();
+  if (!s.auto){
+    notify('Kup najpierw ulepszenie odblokowujące Auto Roll (#2)!');
+    return;
+  }
+  state.autoEnabled = !state.autoEnabled;
+  notify(state.autoEnabled ? 'Auto Roll włączony!' : 'Auto Roll wstrzymany.');
+  render();
+}
+
+// ==========================================
+// MINIGAME 1: COINFLIP (Higher bet = Lower odds!)
+// ==========================================
+function getCoinflipStats(bet){
+  const safeBet = Math.max(10, Number(bet) || 10);
+  const walletRatio = state.cash > 0 ? Math.min(1, safeBet / state.cash) : 1;
+  // Base 49% chance; scales down with bet magnitude (log10) and wallet % risk down to minimum 8%
+  const sizePenalty = Math.max(0, Math.log10(safeBet / 10)) * 3.4;
+  const ratioPenalty = walletRatio * 14.0;
+  const winChance = Math.max(0.08, Math.min(0.49, (49.0 - sizePenalty - ratioPenalty) / 100));
+  // Fair-ish risk payout multiplier (house edge ~6%)
+  const mult = Math.max(1.95, +(0.94 / winChance).toFixed(2));
+  return { safeBet, winChance, mult, payout: Math.floor(safeBet * mult) };
+}
+
+function setCoinSide(side){
+  selectedCoinSide = side;
+  $('coinSideOrzel').classList.toggle('active', side === 'ORZEŁ');
+  $('coinSideReszka').classList.toggle('active', side === 'RESZKA');
+}
+
+function setCoinBetPct(pct){
+  const amt = Math.max(10, Math.floor(state.cash * pct));
+  $('coinBetInput').value = amt;
+  updateCoinflipPreview();
+}
+
+function updateCoinflipPreview(){
+  if (!$('coinBetInput')) return;
+  const bet = Number($('coinBetInput').value) || 10;
+  const st = getCoinflipStats(bet);
+  $('coinOddsBadge').textContent = `Szansa: ${(st.winChance * 100).toFixed(1)}%`;
+  $('coinPayoutInfo').textContent = `Wygrana: ${fmt(st.payout)} (x${st.mult.toFixed(2)})`;
+}
+
+if ($('coinBetInput')){
+  $('coinBetInput').addEventListener('input', updateCoinflipPreview);
+}
+
+function playCoinflip(){
+  if (coinFlipping) return;
+  const bet = Math.floor(Number($('coinBetInput').value) || 0);
+  if (bet < 10){
+    notify('Minimalna stawka w Rzucie Monetą to $10!');
+    return;
+  }
+  if (state.cash < bet){
+    notify('Nie masz wystarczająco gotówki na tę stawkę!');
+    return;
+  }
+  const st = getCoinflipStats(bet);
+  state.cash -= bet;
+  coinFlipping = true;
+  $('coinFlipBtn').disabled = true;
+  $('coinDisc').classList.add('flipping');
+  $('coinStatusText').textContent = 'Moneta w powietrzu...';
+
+  setTimeout(() => {
+    coinFlipping = false;
+    $('coinFlipBtn').disabled = false;
+    $('coinDisc').classList.remove('flipping');
+
+    const won = Math.random() < st.winChance;
+    const landedSide = won ? selectedCoinSide : (selectedCoinSide === 'ORZEŁ' ? 'RESZKA' : 'ORZEŁ');
+    $('coinDisc').textContent = landedSide === 'ORZEŁ' ? '🦅' : '👑';
+
+    if (won){
+      state.cash += st.payout;
+      state.earned += st.payout;
+      state.best = Math.max(state.best, st.payout);
+      $('coinStatusText').innerHTML = `<span style="color:var(--green);font-weight:800">TRAFIONO (${landedSide})! +${fmt(st.payout)}</span>`;
+      notify(`🪙 Rzut Monetą: WYGRAŁEŚ ${fmt(st.payout)} (szansa ${(st.winChance*100).toFixed(1)}%)!`);
+    } else {
+      $('coinStatusText').innerHTML = `<span style="color:var(--red);font-weight:800">PUDŁO! Wypadła ${landedSide} (-${fmt(bet)})</span>`;
+      notify(`🪙 Rzut Monetą: Przegrana (-${fmt(bet)}).`);
+    }
+    render();
+  }, 820);
+}
+
+// ==========================================
+// MINIGAME 2: CS2-STYLE WHEEL UPGRADER
+// ==========================================
+function getUpgraderStats(){
+  const stake = Math.max(10, Math.floor(Number($('upgInputVal')?.value) || 10));
+  const target = Math.max(stake + 1, Math.floor(Number($('upgTargetVal')?.value) || stake * 2));
+  const mult = target / stake;
+  // CS2 upgrader math: winChance = (stake / target) * 0.92 (8% house edge, rarer/higher target = tiny green slice)
+  const winChance = Math.max(0.005, Math.min(0.85, (stake / target) * 0.92));
+  let tierName = 'UNCOMMON';
+  if (mult >= 50) tierName = 'ABSOLUTE / MYTHIC';
+  else if (mult >= 15) tierName = 'LEGENDARY';
+  else if (mult >= 5) tierName = 'EPIC';
+  else if (mult >= 2) tierName = 'RARE';
+  return { stake, target, mult, winChance, tierName };
+}
+
+function setUpgMult(m){
+  const stake = Math.max(10, Math.floor(Number($('upgInputVal').value) || 100));
+  $('upgTargetVal').value = Math.floor(stake * m);
+  updateUpgraderPreview();
+}
+
+function updateUpgraderPreview(){
+  if (!$('upgWheelRing')) return;
+  const st = getUpgraderStats();
+  const deg = (st.winChance * 360).toFixed(2);
+  $('upgOddsBadge').textContent = `Szansa: ${(st.winChance * 100).toFixed(2)}%`;
+  $('upgTierLabel').textContent = `Cel: x${st.mult.toFixed(2)} (${st.tierName})`;
+  $('upgWheelRing').style.background = `conic-gradient(var(--green) 0deg ${deg}deg, #1d263f ${deg}deg 360deg)`;
+}
+
+if ($('upgInputVal')) $('upgInputVal').addEventListener('input', updateUpgraderPreview);
+if ($('upgTargetVal')) $('upgTargetVal').addEventListener('input', updateUpgraderPreview);
+
+function playUpgrader(){
+  if (upgSpinning) return;
+  const st = getUpgraderStats();
+  if (st.stake < 10){
+    notify('Minimalny wkład w Upgraderze to $10!');
+    return;
+  }
+  if (st.target <= st.stake){
+    notify('Kwota docelowa musi być większa niż wkład!');
+    return;
+  }
+  if (state.cash < st.stake){
+    notify('Nie masz tyle gotówki na wkład do Upgradera!');
+    return;
+  }
+
+  state.cash -= st.stake;
+  upgSpinning = true;
+  $('upgSpinBtn').disabled = true;
+  $('upgStatusText').textContent = 'Koło Upgradera kręci się...';
+
+  const won = Math.random() < st.winChance;
+  const greenDeg = st.winChance * 360;
+  // Pick landing angle inside green sector [2 .. greenDeg - 2] if won, or outside [greenDeg + 3 .. 357] if lost
+  const landingAngle = won
+    ? (1 + Math.random() * Math.max(0.5, greenDeg - 2))
+    : (greenDeg + 3 + Math.random() * Math.max(1, 355 - greenDeg));
+
+  const fullSpins = 360 * 5;
+  const baseMod = upgCurrentAngle % 360;
+  const delta = fullSpins + ((landingAngle - baseMod + 360) % 360);
+  upgCurrentAngle += delta;
+
+  const needle = $('upgWheelNeedle');
+  needle.style.transition = 'transform 2.1s cubic-bezier(.08,.78,.14,1)';
+  needle.style.transform = `translate(-50%,-100%) rotate(${upgCurrentAngle}deg)`;
+
+  setTimeout(() => {
+    upgSpinning = false;
+    $('upgSpinBtn').disabled = false;
+    if (won){
+      state.cash += st.target;
+      state.earned += st.target;
+      state.best = Math.max(state.best, st.target);
+      $('upgStatusText').innerHTML = `<span style="color:var(--green);font-weight:800">UPGRADE UDANY! Otrzymano ${fmt(st.target)}!</span>`;
+      notify(`🎡 Upgrader CS2: SUKCES! Wygrałeś ${fmt(st.target)} (szansa ${(st.winChance*100).toFixed(2)}%)!`);
+    } else {
+      $('upgStatusText').innerHTML = `<span style="color:var(--red);font-weight:800">UPGRADE SPALONY! Stracono ${fmt(st.stake)}.</span>`;
+      notify(`🎡 Upgrader CS2: Nie udało się (-${fmt(st.stake)}).`);
+    }
+    render();
+  }, 2150);
+}
+
+// ==========================================
+// NERFED DAILY & WEEKLY MEGA ROLLS
+// ==========================================
+function formatDuration(ms){
+  const totalSec = Math.ceil(ms / 1000);
+  const d = Math.floor(totalSec / 86400);
+  const h = Math.floor((totalSec % 86400) / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (d > 0) return `${d}d ${h}h ${m}m`;
+  if (h > 0) return `${h}h ${m}m ${s}s`;
+  return `${m}m ${s}s`;
+}
+
+function doMegaRoll(mode){
+  if (state.rolling) return;
+  const now = Date.now();
+  const dayMs = 24 * 60 * 60 * 1000;
+  const weekMs = 7 * dayMs;
+  const s = getStats();
+
+  let win;
+  let label = '';
+  if (mode === 'daily'){
+    if ((state.lastDailyMega || 0) + dayMs > now){
+      notify('Daily Mega Roll nie jest jeszcze gotowy!');
+      return;
+    }
+    state.lastDailyMega = now;
+    // NERFED Daily Mega Roll: guaranteed min RARE (idx 2), capped strictly at $1,000,000!
+    const baseIdx = chooseBaseRarityIndex(Math.min(2.5, s.luck * 1.4), 2);
+    const rarity = getProceduralRarity(baseIdx, 1.2);
+    const raw = rarity.min + Math.random() * (rarity.max - rarity.min);
+    const mult = 6 + Math.random() * 12;
+    const amount = Math.min(1000000, Math.max(25000, Math.floor(raw * Math.max(1, s.value * 0.15) * mult)));
+    const xpGain = Math.floor(rarity.xp * s.xpMult * 3);
+    win = { rarity, amount, xpGain, isJackpot: false };
+    label = '🌅 DAILY MEGA ROLL';
+  } else if (mode === 'weekly'){
+    if ((state.lastWeeklyMega || 0) + weekMs > now){
+      notify('Weekly Mega Roll nie jest jeszcze gotowy!');
+      return;
+    }
+    state.lastWeeklyMega = now;
+    // NERFED Weekly Mega Roll: now has the power of the old Daily Mega Roll (min EPIC, up to ~$15M)
+    const baseIdx = chooseBaseRarityIndex(s.luck * 2.5, 3);
+    const rarity = getProceduralRarity(baseIdx, Math.min(8, s.luck * 1.5));
+    const raw = rarity.min + Math.random() * (rarity.max - rarity.min);
+    const mult = 12 + Math.random() * 22;
+    const amount = Math.min(5000000, Math.max(80000, Math.floor(raw * Math.max(1, s.value * 0.15) * mult)));
+    const xpGain = Math.floor(rarity.xp * s.xpMult * 6);
+    win = { rarity, amount, xpGain, isJackpot: Math.random() < 0.15 };
+    if (win.isJackpot) win.amount = Math.min(25000000, win.amount * 5);
+    label = '👑 WEEKLY MEGA ROLL';
+  } else if (mode === 'paid'){
+    const cost = 500000;
+    if (state.cash < cost){
+      notify('Potrzebujesz $500 000 na Mega Roll!');
+      return;
+    }
+    state.cash -= cost;
+    const rollOutcome = Math.random();
+    let baseIdx, amount;
+    if (rollOutcome < 0.50){
+      baseIdx = chooseBaseRarityIndex(1, 1);
+      amount = Math.floor(20000 + Math.random() * 380000);
+    } else if (rollOutcome < 0.88){
+      baseIdx = chooseBaseRarityIndex(s.luck * 1.8, 4);
+      amount = Math.floor(550000 + Math.random() * 1450000);
+    } else {
+      baseIdx = chooseBaseRarityIndex(s.luck * 3.5, 6);
+      amount = Math.floor(2000000 + Math.random() * 6500000);
+    }
+    const rarity = getProceduralRarity(baseIdx, s.luck);
+    const xpGain = Math.floor(rarity.xp * s.xpMult * 3.5);
+    win = { rarity, amount, xpGain, isJackpot: rollOutcome >= 0.95 };
+    if (win.isJackpot) win.amount *= 4;
+    label = '🎰 MEGA ROLL ($500k)';
+  } else {
+    return;
+  }
+
+  state.rolling = true;
+  $('rollBtn').disabled = true;
+  $('rollBtn').innerHTML = `🔥 ${label}...`;
+  $('result').textContent = `${label} — kręcenie bębna...`;
+
+  const cards = [];
+  for (let i = 0; i < 40; i++){
+    const idx = chooseBaseRarityIndex(s.luck * 1.5, 2);
+    const r = getProceduralRarity(idx, s.luck);
+    const a = Math.floor((r.min + Math.random() * (r.max - r.min)) * Math.max(1, s.value * 0.5));
+    cards.push(cardHTML(r, a));
+  }
+  const winIdx = 28;
+  cards[winIdx] = cardHTML(win.rarity, win.amount);
+
+  const reel = $('reel');
+  const stage = $('rollStage');
+  reel.innerHTML = cards.join('');
+  reel.style.transition = 'none';
+  reel.style.transform = 'translateX(0px)';
+
+  const stageWidth = (stage && stage.clientWidth) ? stage.clientWidth : 640;
+  const target = -(winIdx * 132 + 61 - stageWidth / 2);
+
+  void reel.offsetWidth;
+  reel.style.transition = `transform 2.2s cubic-bezier(.08,.75,.12,1)`;
+  reel.style.transform = `translateX(${target}px)`;
+
+  clearTimeout(rollTimeout);
+  rollTimeout = setTimeout(() => {
+    finishRoll(win);
+    notify(`${label}: Wygrano ${fmt(win.amount)} (${win.rarity.name})!`);
+  }, 2260);
+}
+
+// ==========================================
+// SHOP, LEVELS, QUESTS & INDEX HANDLERS
+// ==========================================
+$('upgradeList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-buy]');
+  if (!btn) return;
+  const id = btn.dataset.buy;
+  const numBig = BigInt(id.slice(1));
+  const u = getUpgradeByBigIndex(numBig - 1n);
+  if (isUpgradeBought(numBig) || getLevelBig() < u.reqLevelBig || state.cash < u.cost) return;
+  state.cash -= u.cost;
+  if (numBig === getBulkBig() + 1n){
+    state.bulkUnlockedStr = numBig.toString();
+  } else {
+    state.bought.push(id);
+  }
+  if (u.stat === 'auto') state.autoEnabled = true;
+  notify(`Kupiono: ${u.name}`);
+  render();
+});
+
+$('tabs').addEventListener('click', e => {
+  const tab = e.target.closest('[data-tab]');
+  if (!tab) return;
+  activeTab = tab.dataset.tab;
+  currentPageBig = 1n;
+  document.querySelectorAll('#tabs .tab').forEach(t => t.classList.toggle('active', t === tab));
+  renderUpgrades();
+});
+
+$('tierJump').addEventListener('change', e => {
+  activeTierRange = e.target.value;
+  currentPageBig = 1n;
+  renderUpgrades();
+});
+
+$('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  currentPageBig = 1n;
+  renderUpgrades();
+});
+
+$('jumpUpgradeInput').addEventListener('change', e => {
+  const targetIdBig = parseBigInput(e.target.value, TOTAL_UPGRADES_BIG);
+  activeTab = 'all';
+  activeTierRange = 'all';
+  searchQuery = '';
+  $('searchInput').value = '';
+  $('tierJump').value = 'all';
+  document.querySelectorAll('#tabs .tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'all'));
+  currentPageBig = (targetIdBig + PAGE_SIZE_BIG - 1n) / PAGE_SIZE_BIG;
+  renderUpgrades();
+});
+
+if ($('levelJumpInput')){
+  $('levelJumpInput').addEventListener('change', e => {
+    const valBig = parseBigInput(e.target.value, MAX_LEVEL_BIG);
+    levelViewMode = 'near';
+    previewCenterLevelBig = valBig;
+    if ($('lvlModeNear')) $('lvlModeNear').classList.add('active');
+    if ($('lvlModeMilestones')) $('lvlModeMilestones').classList.remove('active');
+    renderLevels();
+  });
+}
+
+$('questsList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-claim]');
+  if (!btn) return;
+  const q = state.quests.find(x => x.id === btn.dataset.claim);
+  if (!q || q.claimed || getQuestProgress(q) < q.target) return;
+  q.claimed = true;
+  state.cash += q.rewardCash;
+  state.earned += q.rewardCash;
+  state.xp += q.rewardXP;
+  notify(`Odebrano nagrodę: +${fmt(q.rewardCash)} i +${q.rewardXP} XP!`);
+  render();
+});
+
+function openMysteryChest(){
+  if (state.chestCD > 0 || state.cash < 500) return;
+  state.cash -= 500;
+  state.chestCD = 25;
+  const s = getStats();
+  const mult = 1.2 + Math.random() * 3.2;
+  const prize = Math.floor(550 * mult * s.value);
+  const xpBonus = Math.floor(95 * s.xpMult);
+  state.cash += prize;
+  state.earned += prize;
+  state.xp += xpBonus;
+  notify(`🎁 Skrzynia: +${fmt(prize)} oraz +${xpBonus} XP!`);
+  render();
+}
+
+function activateXpBoost(){
+  if (state.xpBoostCD > 0) return;
+  state.xpBoostCD = 30;
+  const s = getStats();
+  const gain = Math.floor(65 * s.xpMult);
+  state.xp += gain;
+  notify(`⚡ Impuls XP: +${gain} XP!`);
+  render();
+}
+
+function triggerOverdrive(){
+  if (state.feverTimer > 0 || state.cash < 2500) return;
+  state.cash -= 2500;
+  state.fever = 0;
+  state.feverTimer = 15;
+  notify('💥 Przeładowano Gorączkę RNG na 15 sekund!');
+  render();
+}
+
+function doPrestige(){
+  const cost = 500000;
+  if (state.cash < cost){
+    notify(`Potrzebujesz ${fmt(cost)}, aby zrobić Odrodzenie!`);
+    return;
+  }
+  const gainedShards = Math.max(1, Math.floor(state.cash / cost));
+  state.shards += gainedShards;
+  state.cash = 0;
+  state.bought = [];
+  state.bulkUnlockedStr = '0';
+  state.streak = 0;
+  state.fever = 0;
+  state.feverTimer = 0;
+  notify(`✨ Odrodzenie udane! Zdobyto +${gainedShards} Odłamków Prestiżu!`);
+  render();
+}
+
+// ==========================================
+// ANTI-CHEAT & ENCRYPTED PLAYTIME ENGINE
+// ==========================================
+function formatPlaytime(sec){
+  const s = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  if (h > 0) return `${h}h ${m}m ${rem}s`;
+  if (m > 0) return `${m}m ${rem}s`;
+  return `${rem}s`;
+}
+
+// Deterministic multi-round cipher + integrity checksum for playtime & stats
+function computeSignature(str){
+  let h1 = 0x811c9dc5;
+  let h2 = 0x1b873593;
+  const full = AC_SECRET + '|' + str + '|' + AC_SECRET.split('').reverse().join('');
+  for (let i = 0; i < full.length; i++){
+    const c = full.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= (c + i * 17);
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return (h1 >>> 0).toString(16).padStart(8,'0') + (h2 >>> 0).toString(16).padStart(8,'0');
+}
+
+function encryptPlaytimePayload(st){
+  const rawObj = {
+    pt: Math.floor(st.playtimeSec || 0),
+    c: Math.floor(st.cash || 0),
+    e: Math.floor(st.earned || 0),
+    r: Math.floor(st.rolls || 0),
+    b: Math.floor(st.best || 0),
+    l: String(st.levelStr || '1'),
+    u: String(st.bulkUnlockedStr || '0'),
+    sh: Math.floor(st.shards || 0)
+  };
+  const json = JSON.stringify(rawObj);
+  const sig = computeSignature(json);
+  const packet = json + '::' + sig;
+  let xored = '';
+  for (let i = 0; i < packet.length; i++){
+    const k = AC_SECRET.charCodeAt(i % AC_SECRET.length) ^ ((i * 31 + 7) & 0xff);
+    xored += String.fromCharCode(packet.charCodeAt(i) ^ k);
+  }
+  return btoa(unescape(encodeURIComponent(xored)));
+}
+
+function decryptPlaytimePayload(token){
+  try {
+    if (!token || typeof token !== 'string') return null;
+    const xored = decodeURIComponent(escape(atob(token)));
+    let packet = '';
+    for (let i = 0; i < xored.length; i++){
+      const k = AC_SECRET.charCodeAt(i % AC_SECRET.length) ^ ((i * 31 + 7) & 0xff);
+      packet += String.fromCharCode(xored.charCodeAt(i) ^ k);
+    }
+    const splitIdx = packet.lastIndexOf('::');
+    if (splitIdx === -1) return null;
+    const json = packet.slice(0, splitIdx);
+    const sig = packet.slice(splitIdx + 2);
+    if (computeSignature(json) !== sig) return null;
+    return JSON.parse(json);
+  } catch(e){
+    return null;
+  }
+}
+
+function triggerAntiCheatPopup(reason){
+  if ($('antiCheatMsg')){
+    $('antiCheatMsg').textContent = 'O ty mały sprytny cwelku...';
+  }
+  if ($('antiCheatDetails')){
+    $('antiCheatDetails').textContent = reason;
+  }
+  if ($('antiCheatModal')){
+    $('antiCheatModal').classList.add('open');
+  }
+  notify('🚨 O ty mały sprytny cwelku... Wykryto oszustwo w zapisie!');
+}
+
+function closeAntiCheatModal(){
+  if ($('antiCheatModal')) $('antiCheatModal').classList.remove('open');
+}
+
+function validateSaveAntiCheat(parsed){
+  // 1. Verify encrypted playtime token
+  const dec = decryptPlaytimePayload(parsed._ptVault);
+  if (!dec){
+    return {
+      ok: false,
+      reason: 'Brak lub uszkodzony zaszyfrowany token czasu gry (_ptVault). Ktoś grzebał w pliku .json!'
+    };
+  }
+
+  // 2. Check if someone edited plain JSON fields so they don't match encrypted vault
+  const cash = Number(parsed.cash || 0);
+  const earned = Number(parsed.earned || 0);
+  const rolls = Number(parsed.rolls || 0);
+  const best = Number(parsed.best || 0);
+  const pt = Number(dec.pt || 0);
+  const lvlBig = parseBigInput(String(parsed.levelStr || '1'), MAX_LEVEL_BIG);
+  const bulkBig = parseBigInput(String(parsed.bulkUnlockedStr || '0'), TOTAL_UPGRADES_BIG);
+
+  if (
+    Math.floor(cash) !== dec.c ||
+    Math.floor(earned) !== dec.e ||
+    Math.floor(rolls) !== dec.r ||
+    Math.floor(best) !== dec.b ||
+    String(lvlBig) !== dec.l ||
+    String(bulkBig) !== dec.u
+  ){
+    return {
+      ok: false,
+      reason: 'Wartości w pliku .json nie zgadzają się z zaszyfrowanym podpisem stanu gry!'
+    };
+  }
+
+  // 3. Plausibility check: suspiciously low playtime for huge stats!
+  // Max realistic earnings/sec early game is capped; huge stats with tiny playtime = cheated save
+  const maxAllowedCashForTime = 150000 + Math.pow(Math.max(1, pt), 2.35) * 450;
+  const maxAllowedLevelForTime = BigInt(Math.max(15, Math.floor(pt * 1.8) + 20));
+  const maxAllowedUpgradesForTime = BigInt(Math.max(25, Math.floor(pt * 1.5) + 30));
+  const maxPossibleRollsForTime = Math.floor(pt / 0.40) + 15;
+
+  if (
+    (pt < 180 && (cash > 2500000 || earned > 3000000 || best > 2500000)) ||
+    (cash > maxAllowedCashForTime || earned > maxAllowedCashForTime * 1.5) ||
+    (lvlBig > maxAllowedLevelForTime) ||
+    (bulkBig > maxAllowedUpgradesForTime) ||
+    (rolls > maxPossibleRollsForTime)
+  ){
+    return {
+      ok: false,
+      reason: `Podejrzanie niski czas gry (${formatPlaytime(pt)}) jak na tak kosmiczne statystyki (${fmt(Math.max(cash, earned))}, Lv.${fmtBig(lvlBig)})!`
+    };
+  }
+
+  return { ok: true, verifiedPlaytime: pt };
+}
+
+// Export & Import JSON Save
+function exportSave(){
+  const cleanState = { ...state, rolling: false };
+  delete cleanState._ptVault;
+  const payload = {
+    version: '4.2-anticheat',
+    exportedAt: new Date().toISOString(),
+    _ptVault: encryptPlaytimePayload(cleanState),
+    ...cleanState
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `cash-rng-v4.2-save-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  notify('💾 Zapis wyeksportowany z zaszyfrowanym czasem gry!');
+}
+
+function triggerJsonImport(){
+  $('jsonFileInput').value = '';
+  $('jsonFileInput').click();
+}
+
+$('jsonFileInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || ''));
+      if (!parsed || typeof parsed !== 'object' || typeof parsed.cash !== 'number'){
+        notify('❌ Nieprawidłowy plik zapisu .json!');
+        return;
+      }
+
+      const check = validateSaveAntiCheat(parsed);
+      if (!check.ok){
+        triggerAntiCheatPopup(check.reason);
+        return;
+      }
+
+      const next = freshState();
+      Object.assign(next, parsed, { rolling: false, playtimeSec: check.verifiedPlaytime });
+      delete next._ptVault;
+      if (!Array.isArray(next.bought)) next.bought = [];
+      if (!Array.isArray(next.history)) next.history = [];
+      if (!next.rarityStats || typeof next.rarityStats !== 'object') next.rarityStats = {};
+      if (!Array.isArray(next.quests)) next.quests = freshState().quests;
+      state = next;
+      notify(`✅ Zapis zweryfikowany! Czas gry: ${formatPlaytime(state.playtimeSec)}`);
+      render();
+    } catch(err){
+      notify('❌ Błąd podczas odczytu pliku .json!');
+    }
+  };
+  reader.readAsText(file);
+});
+
+function resetSave(){
+  if (!confirm('Na pewno chcesz całkowicie wyczyścić zapis i zacząć od zera?')) return;
+  clearTimeout(rollTimeout);
+  localStorage.removeItem(STORAGE_KEY);
+  state = freshState();
+  $('result').innerHTML = 'Zapis wyczyszczony. Kliknij <strong>ROLL</strong>, aby zacząć od nowa!';
+  notify('Zapis został usunięty.');
+  render();
+}
+
+// INDEX MODAL
+const indexModal = $('indexModal');
+function openIndexModal(){
+  const filterSel = $('indexRarityFilter');
+  if (filterSel.options.length <= 1){
+    BASE_RARITIES.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r.name;
+      opt.textContent = r.name;
+      filterSel.appendChild(opt);
+    });
+  }
+  renderIndexModal();
+  indexModal.classList.add('open');
+}
+function closeIndexModal(){
+  indexModal.classList.remove('open');
+}
+indexModal.addEventListener('click', e => {
+  if (e.target === indexModal) closeIndexModal();
+});
+$('indexRarityFilter').addEventListener('change', renderIndexModal);
+
+function renderIndexModal(){
+  let discovered = 0;
+  let rarestFound = 'Brak';
+
+  $('rarityDexGrid').innerHTML = BASE_RARITIES.map((r, idx) => {
+    const st = state.rarityStats[r.name] || { count: 0, best: 0 };
+    const isFound = st.count > 0;
+    if (isFound){
+      discovered++;
+      rarestFound = r.name;
+    }
+    return `
+      <div class="dex-card ${r.cls} ${isFound ? '' : 'undiscovered'}">
+        <div class="dex-top">
+          <span>#${idx + 1} ${r.name}</span>
+          <span>${isFound ? '✓' : '🔒'}</span>
+        </div>
+        <div class="dex-meta">Bazowo: ${fmt(r.min)} – ${fmt(r.max)}</div>
+        <div class="dex-meta">Trafiono: <b>${st.count.toLocaleString('pl-PL')}x</b></div>
+        <div class="dex-best">Rekord: ${isFound ? fmt(st.best) : '---'}</div>
+      </div>
+    `;
+  }).join('');
+
+  $('idxDiscoveredCount').textContent = `${discovered} / ${BASE_RARITIES.length} klas (10³⁹ wariantów)`;
+  $('idxTotalLogged').textContent = `${state.history.length} (łącznie ${state.rolls.toLocaleString('pl-PL')})`;
+  $('idxRarestName').textContent = rarestFound;
+
+  const filterVal = $('indexRarityFilter').value;
+  const filteredRolls = filterVal === 'all'
+    ? state.history
+    : state.history.filter(h => (h.baseName || h.rarity) === filterVal);
+
+  if (!filteredRolls.length){
+    $('indexRollLog').innerHTML = `<div style="color:var(--muted);font-size:12px;padding:14px;text-align:center">Brak rolli dla wybranego filtra.</div>`;
+    return;
+  }
+
+  $('indexRollLog').innerHTML = filteredRolls.map((h, i) => `
+    <div class="log-row">
+      <span style="color:var(--muted)">#${h.rollNum || (state.history.length - i)}</span>
+      <span class="${h.cls}" style="font-weight:800;overflow:hidden;text-overflow:ellipsis">${h.rarity}${h.jp ? ' 🎰' : ''}</span>
+      <span style="color:var(--green);font-weight:700">${fmt(h.amount)}</span>
+      <span style="color:var(--muted);text-align:right">${h.time || ''}</span>
+    </div>
+  `).join('');
+}
+
+// Migration Modal (.html)
+const migrateModal = $('migrateModal');
+const dropzone = $('dropzone');
+const legacyFileInput = $('legacyFileInput');
+
+function openMigrationModal(){
+  pendingMigrationState = null;
+  $('migratePreview').style.display = 'none';
+  $('applyMigrateBtn').disabled = true;
+  migrateModal.classList.add('open');
+}
+function closeMigrationModal(){
+  migrateModal.classList.remove('open');
+}
+migrateModal.addEventListener('click', e => {
+  if (e.target === migrateModal) closeMigrationModal();
+});
+dropzone.addEventListener('click', () => legacyFileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  if (e.dataTransfer.files[0]) handleLegacyFile(e.dataTransfer.files[0]);
+});
+legacyFileInput.addEventListener('change', e => {
+  if (e.target.files[0]) handleLegacyFile(e.target.files[0]);
+});
+
+function parseNumText(str){
+  if (!str) return 0;
+  const cleaned = String(str).replace(/[^\d.,-]/g, '').replace(/\s+/g, '').replace(',', '.');
+  const val = parseFloat(cleaned);
+  return Number.isFinite(val) ? val : 0;
+}
+
+function handleLegacyFile(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    const htmlStr = String(reader.result || '');
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlStr, 'text/html');
+
+    const cashEl = doc.getElementById('cash');
+    const earnedEl = doc.getElementById('earned');
+    const rollsEl = doc.getElementById('rolls');
+    const bestEl = doc.getElementById('best');
+    const levelEl = doc.getElementById('level');
+
+    const cash = cashEl ? parseNumText(cashEl.textContent) : 0;
+    const earned = earnedEl ? Math.max(cash, parseNumText(earnedEl.textContent)) : cash;
+    const rolls = rollsEl ? Math.floor(parseNumText(rollsEl.textContent)) : 0;
+    const best = bestEl ? parseNumText(bestEl.textContent) : 0;
+    const level = levelEl ? Math.max(1, Math.floor(parseNumText(levelEl.textContent))) : 1;
+
+    const lvlBig = BigInt(level);
+    const xp = xpRequiredForLevel(lvlBig);
+
+    const oldBought = [];
+    doc.querySelectorAll('[data-buy]').forEach(btn => {
+      const id = btn.getAttribute('data-buy');
+      const card = btn.closest('.upgrade');
+      if (card && card.textContent && card.textContent.includes('KUPIONO')){
+        oldBought.push(id);
+      }
+    });
+
+    const nextState = freshState();
+    nextState.cash = cash;
+    nextState.earned = earned;
+    nextState.rolls = rolls;
+    nextState.best = best;
+    nextState.levelStr = lvlBig.toString();
+    nextState.xp = xp;
+    nextState.bulkUnlockedStr = String(oldBought.length * 2);
+    if (oldBought.length >= 1) nextState.autoEnabled = true;
+
+    pendingMigrationState = nextState;
+    $('migratePreview').style.display = 'block';
+    $('migratePreview').innerHTML = `
+      <strong>Wykryty zapis ze starszej wersji:</strong><br>
+      • Portfel: <b>${fmt(nextState.cash)}</b><br>
+      • Łącznie zarobiono: <b>${fmt(nextState.earned)}</b><br>
+      • Rolle: <b>${nextState.rolls.toLocaleString('pl-PL')}</b> · Najlepszy drop: <b>${fmt(nextState.best)}</b><br>
+      • Poziom: <b>${nextState.levelStr}</b><br>
+      • Przeniesione ulepszenia: <b>${nextState.bulkUnlockedStr}</b>
+    `;
+    $('applyMigrateBtn').disabled = false;
+  };
+  reader.readAsText(file);
+}
+
+function applyMigration(){
+  if (!pendingMigrationState) return;
+  state = pendingMigrationState;
+  closeMigrationModal();
+  notify('📥 Migracja zapisu zakończona sukcesem!');
+  render();
+}
+
+setInterval(() => {
+  state.playtimeSec = (state.playtimeSec || 0) + 1;
+  const s = getStats();
+  let changed = true;
+  if (s.income > 0){
+    state.cash += s.income;
+    state.earned += s.income;
+    changed = true;
+  }
+  if (state.feverTimer > 0){
+    state.feverTimer = Math.max(0, state.feverTimer - 1);
+    changed = true;
+  }
+  if (state.chestCD > 0){
+    state.chestCD = Math.max(0, state.chestCD - 1);
+    changed = true;
+  }
+  if (state.xpBoostCD > 0){
+    state.xpBoostCD = Math.max(0, state.xpBoostCD - 1);
+    changed = true;
+  }
+  const nowTick = Date.now();
+  const dayMsTick = 24 * 60 * 60 * 1000;
+  const weekMsTick = 7 * dayMsTick;
+  if ($('dailyMegaBtn') && (state.lastDailyMega || 0) + dayMsTick > nowTick){
+    $('dailyMegaBtn').textContent = `Za ${formatDuration((state.lastDailyMega || 0) + dayMsTick - nowTick)}`;
+  }
+  if ($('weeklyMegaBtn') && (state.lastWeeklyMega || 0) + weekMsTick > nowTick){
+    $('weeklyMegaBtn').textContent = `Za ${formatDuration((state.lastWeeklyMega || 0) + weekMsTick - nowTick)}`;
+  }
+  if (changed) render();
+}, 1000);
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !['BUTTON','INPUT','SELECT'].includes(e.target.tagName)){
+    e.preventDefault();
+    doRoll();
+  }
+});
+
+(function initReel(){
+  const preview = [];
+  for (let i = 0; i < 12; i++){
+    const r = getProceduralRarity(i % BASE_RARITIES.length, 1);
+    preview.push(cardHTML(r, r.min));
+  }
+  $('reel').innerHTML = preview.join('');
+})();
+
+render();
+</script>
+</body>
+</html>
