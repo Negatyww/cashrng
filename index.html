@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cash RNG v4.2 — Anti-Cheat + Hardcore Drop Economy + Coinflip & CS2 Upgrader</title>
+<title>Cash RNG v4.4 — Full Encrypted Save (.json) + Hardcore Drop Economy</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800;900&display=swap');
 :root{
@@ -427,7 +427,7 @@ button{cursor:pointer;border:0;background:none}
     <div class="brand">
       <div class="logo">$</div>
       <div>CASH <span style="color:var(--green)">RNG</span></div>
-      <span class="ver-badge">v4.2 ANTI-CHEAT · SLOW DROPS · 10³⁹ LV · 10³⁶ UPG</span>
+      <span class="ver-badge">v4.4 ENCRYPTED SAVE · SLOW DROPS · 10³⁹ LV · 10³⁶ UPG</span>
     </div>
     <div class="top-actions">
       <a href="https://discord.gg/dMFFatd8dP" target="_blank" rel="noopener noreferrer" class="btn-discord" style="padding:9px 13px;border-radius:12px;font-size:12px;font-weight:800;background:linear-gradient(135deg,#5865F2,#4752C4);color:#ffffff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(88,101,242,.38);transition:.18s">💬 Discord</a>
@@ -701,7 +701,7 @@ button{cursor:pointer;border:0;background:none}
     </aside>
   </div>
 
-  <div class="footer">CASH RNG v4.2 ANTI-CHEAT · ZASZYFROWANY PLAYTIME · ZBALANSOWANE DROPY · 10³⁹ LV · 10³⁶ UPG</div>
+  <div class="footer">CASH RNG v4.4 ENCRYPTED SAVE · ZASZYFROWANY CAŁY PLIK .JSON · ZBALANSOWANE DROPY · 10³⁹ LV · 10³⁶ UPG</div>
 </div>
 
 <!-- Index Modal -->
@@ -2106,7 +2106,7 @@ function doPrestige(){
 }
 
 // ==========================================
-// ANTI-CHEAT & ENCRYPTED PLAYTIME ENGINE
+// FULL .JSON ENCRYPTION & INTEGRITY ENGINE
 // ==========================================
 function formatPlaytime(sec){
   const s = Math.max(0, Math.floor(sec || 0));
@@ -2118,7 +2118,6 @@ function formatPlaytime(sec){
   return `${rem}s`;
 }
 
-// Deterministic multi-round cipher + integrity checksum for playtime & stats
 function computeSignature(str){
   let h1 = 0x811c9dc5;
   let h2 = 0x1b873593;
@@ -2133,43 +2132,44 @@ function computeSignature(str){
   return (h1 >>> 0).toString(16).padStart(8,'0') + (h2 >>> 0).toString(16).padStart(8,'0');
 }
 
-function encryptPlaytimePayload(st){
-  const rawObj = {
-    pt: Math.floor(st.playtimeSec || 0),
-    c: Math.floor(st.cash || 0),
-    e: Math.floor(st.earned || 0),
-    r: Math.floor(st.rolls || 0),
-    b: Math.floor(st.best || 0),
-    l: String(st.levelStr || '1'),
-    u: String(st.bulkUnlockedStr || '0'),
-    sh: Math.floor(st.shards || 0)
-  };
-  const json = JSON.stringify(rawObj);
+function encryptFullSave(obj){
+  const json = JSON.stringify(obj);
   const sig = computeSignature(json);
   const packet = json + '::' + sig;
-  let xored = '';
-  for (let i = 0; i < packet.length; i++){
-    const k = AC_SECRET.charCodeAt(i % AC_SECRET.length) ^ ((i * 31 + 7) & 0xff);
-    xored += String.fromCharCode(packet.charCodeAt(i) ^ k);
+  const encoder = new TextEncoder();
+  const rawBytes = encoder.encode(packet);
+  const outBytes = new Uint8Array(rawBytes.length);
+  for (let i = 0; i < rawBytes.length; i++){
+    const k = (AC_SECRET.charCodeAt(i % AC_SECRET.length) ^ ((i * 31 + 13) & 0xff) ^ ((i >> 3) & 0xff)) & 0xff;
+    outBytes[i] = rawBytes[i] ^ k;
   }
-  return btoa(unescape(encodeURIComponent(xored)));
+  let bin = '';
+  const chunk = 8192;
+  for (let i = 0; i < outBytes.length; i += chunk){
+    bin += String.fromCharCode.apply(null, outBytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
 }
 
-function decryptPlaytimePayload(token){
+function decryptFullSave(cipherB64){
   try {
-    if (!token || typeof token !== 'string') return null;
-    const xored = decodeURIComponent(escape(atob(token)));
-    let packet = '';
-    for (let i = 0; i < xored.length; i++){
-      const k = AC_SECRET.charCodeAt(i % AC_SECRET.length) ^ ((i * 31 + 7) & 0xff);
-      packet += String.fromCharCode(xored.charCodeAt(i) ^ k);
+    if (!cipherB64 || typeof cipherB64 !== 'string') return null;
+    const bin = atob(cipherB64.trim());
+    const outBytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++){
+      const k = (AC_SECRET.charCodeAt(i % AC_SECRET.length) ^ ((i * 31 + 13) & 0xff) ^ ((i >> 3) & 0xff)) & 0xff;
+      outBytes[i] = (bin.charCodeAt(i) ^ k) & 0xff;
     }
+    const decoder = new TextDecoder('utf-8', { fatal: true });
+    const packet = decoder.decode(outBytes);
     const splitIdx = packet.lastIndexOf('::');
     if (splitIdx === -1) return null;
     const json = packet.slice(0, splitIdx);
     const sig = packet.slice(splitIdx + 2);
     if (computeSignature(json) !== sig) return null;
-    return JSON.parse(json);
+    const parsed = JSON.parse(json);
+    if (!parsed || typeof parsed !== 'object') return null;
+    return parsed;
   } catch(e){
     return null;
   }
@@ -2185,87 +2185,32 @@ function triggerAntiCheatPopup(reason){
   if ($('antiCheatModal')){
     $('antiCheatModal').classList.add('open');
   }
-  notify('🚨 O ty mały sprytny cwelku... Wykryto oszustwo w zapisie!');
+  notify('🚨 O ty mały sprytny cwelku... Wykryto grzebanie w zapisie!');
 }
 
 function closeAntiCheatModal(){
   if ($('antiCheatModal')) $('antiCheatModal').classList.remove('open');
 }
 
-function validateSaveAntiCheat(parsed){
-  // 1. Verify encrypted playtime token
-  const dec = decryptPlaytimePayload(parsed._ptVault);
-  if (!dec){
-    return {
-      ok: false,
-      reason: 'Brak lub uszkodzony zaszyfrowany token czasu gry (_ptVault). Ktoś grzebał w pliku .json!'
-    };
-  }
-
-  // 2. Check if someone edited plain JSON fields so they don't match encrypted vault
-  const cash = Number(parsed.cash || 0);
-  const earned = Number(parsed.earned || 0);
-  const rolls = Number(parsed.rolls || 0);
-  const best = Number(parsed.best || 0);
-  const pt = Number(dec.pt || 0);
-  const lvlBig = parseBigInput(String(parsed.levelStr || '1'), MAX_LEVEL_BIG);
-  const bulkBig = parseBigInput(String(parsed.bulkUnlockedStr || '0'), TOTAL_UPGRADES_BIG);
-
-  if (
-    Math.floor(cash) !== dec.c ||
-    Math.floor(earned) !== dec.e ||
-    Math.floor(rolls) !== dec.r ||
-    Math.floor(best) !== dec.b ||
-    String(lvlBig) !== dec.l ||
-    String(bulkBig) !== dec.u
-  ){
-    return {
-      ok: false,
-      reason: 'Wartości w pliku .json nie zgadzają się z zaszyfrowanym podpisem stanu gry!'
-    };
-  }
-
-  // 3. Plausibility check: suspiciously low playtime for huge stats!
-  // Max realistic earnings/sec early game is capped; huge stats with tiny playtime = cheated save
-  const maxAllowedCashForTime = 150000 + Math.pow(Math.max(1, pt), 2.35) * 450;
-  const maxAllowedLevelForTime = BigInt(Math.max(15, Math.floor(pt * 1.8) + 20));
-  const maxAllowedUpgradesForTime = BigInt(Math.max(25, Math.floor(pt * 1.5) + 30));
-  const maxPossibleRollsForTime = Math.floor(pt / 0.40) + 15;
-
-  if (
-    (pt < 180 && (cash > 2500000 || earned > 3000000 || best > 2500000)) ||
-    (cash > maxAllowedCashForTime || earned > maxAllowedCashForTime * 1.5) ||
-    (lvlBig > maxAllowedLevelForTime) ||
-    (bulkBig > maxAllowedUpgradesForTime) ||
-    (rolls > maxPossibleRollsForTime)
-  ){
-    return {
-      ok: false,
-      reason: `Podejrzanie niski czas gry (${formatPlaytime(pt)}) jak na tak kosmiczne statystyki (${fmt(Math.max(cash, earned))}, Lv.${fmtBig(lvlBig)})!`
-    };
-  }
-
-  return { ok: true, verifiedPlaytime: pt };
-}
-
-// Export & Import JSON Save
+// Export & Import FULL ENCRYPTED JSON Save
 function exportSave(){
   const cleanState = { ...state, rolling: false };
   delete cleanState._ptVault;
-  const payload = {
-    version: '4.2-anticheat',
+  const encryptedBlobStr = encryptFullSave(cleanState);
+  const fileObject = {
+    game: 'Cash RNG',
+    format: 'encrypted-v4.4',
     exportedAt: new Date().toISOString(),
-    _ptVault: encryptPlaytimePayload(cleanState),
-    ...cleanState
+    data: encryptedBlobStr
   };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify(fileObject, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `cash-rng-v4.2-save-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = `cash-rng-v4.4-save-${new Date().toISOString().slice(0,10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  notify('💾 Zapis wyeksportowany z zaszyfrowanym czasem gry!');
+  notify('🔐 Zaszyfrowany zapis (.json) pobrany!');
 }
 
 function triggerJsonImport(){
@@ -2279,30 +2224,29 @@ $('jsonFileInput').addEventListener('change', e => {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const parsed = JSON.parse(String(reader.result || ''));
-      if (!parsed || typeof parsed !== 'object' || typeof parsed.cash !== 'number'){
-        notify('❌ Nieprawidłowy plik zapisu .json!');
+      const wrapper = JSON.parse(String(reader.result || ''));
+      if (!wrapper || typeof wrapper !== 'object' || typeof wrapper.data !== 'string'){
+        triggerAntiCheatPopup('Nieprawidłowy lub niezaszyfrowany plik .json! Ktoś próbował wgrać ręcznie edytowany plik.');
         return;
       }
 
-      const check = validateSaveAntiCheat(parsed);
-      if (!check.ok){
-        triggerAntiCheatPopup(check.reason);
+      const decrypted = decryptFullSave(wrapper.data);
+      if (!decrypted || typeof decrypted.cash !== 'number'){
+        triggerAntiCheatPopup('Błąd deszyfrowania lub niezgodna suma kontrolna! Ktoś grzebał w pliku .json.');
         return;
       }
 
       const next = freshState();
-      Object.assign(next, parsed, { rolling: false, playtimeSec: check.verifiedPlaytime });
-      delete next._ptVault;
+      Object.assign(next, decrypted, { rolling: false });
       if (!Array.isArray(next.bought)) next.bought = [];
       if (!Array.isArray(next.history)) next.history = [];
       if (!next.rarityStats || typeof next.rarityStats !== 'object') next.rarityStats = {};
       if (!Array.isArray(next.quests)) next.quests = freshState().quests;
       state = next;
-      notify(`✅ Zapis zweryfikowany! Czas gry: ${formatPlaytime(state.playtimeSec)}`);
+      notify(`✅ Zapis wczytany poprawnie! Czas gry: ${formatPlaytime(state.playtimeSec)}`);
       render();
     } catch(err){
-      notify('❌ Błąd podczas odczytu pliku .json!');
+      triggerAntiCheatPopup('Uszkodzony plik .json lub manipulacja zawartością.');
     }
   };
   reader.readAsText(file);
